@@ -1,7 +1,12 @@
-_site
-.sass-cache
-.jekyll-metadata
-.DS_store
-.ruby-version
-Gemfile.lock
+.DS_Store
+.idea/
 
+site/node_modules/
+site/dist/
+site/.astro/
+site/.env
+site/.env.production
+site/npm-debug.log*
+site/yarn-debug.log*
+site/yarn-error.log*
+site/pnpm-debug.log*
