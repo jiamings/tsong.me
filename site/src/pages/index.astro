@@ -1,85 +1,144 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import WorkClip from "../components/WorkClip.astro";
+import DdimDemo from "../components/DdimDemo.astro";
+import "../styles/home.css";
+
+const museImage = "https://dev.meta.ai/docs/muse-image#muse-image-1";
+const museImage2 = "https://dev.meta.ai/models/muse-image";
+const uni = "https://lumalabs.ai/uni-1";
+const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
 ---
 
-<Layout>
-  <section class="hero">
-    <h1>I build multimodal AI systems for general intelligence.</h1>
-    <p>
-      Former Chief Scientist at <a href="https://lumalabs.ai/">Luma AI</a>. My work
-      focuses on foundation models that reason across modalities, generate rich
-      worlds, and turn human intent into controllable outputs.
-    </p>
-    <div class="link-row">
-      <a href="https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en">Google Scholar</a>
+<Layout description="Jiaming Song is an AI Research Scientist at Meta TBD Labs. His work includes Muse Video 2, Muse Image, and Muse Image 2.">
+  <div slot="header" class="profile">
+    <div>
+      <a class="brand" href="/">Jiaming Song</a>
+      <p>AI Research Scientist at Meta TBD Labs</p>
+    </div>
+    <nav aria-label="Profiles and contact">
+      <a href={scholar}>Google Scholar</a>
       <a href="https://github.com/jiamings">GitHub</a>
       <a href="https://twitter.com/baaadas">X / Twitter</a>
       <a href="mailto:jiaming.tsong@gmail.com">Email</a>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div>
+      <h1>I build multimodal AI systems for <em>general intelligence.</em></h1>
+      <p>
+        I worked on <a href="https://research.meta.ai/blog/muse-video2-and-image2">Muse Video 2</a>,
+        <a href={museImage}>Muse Image</a>, and <a href={museImage2}>Muse Image 2</a>.
+        Previously, I was Chief Scientist at <a href="https://lumalabs.ai/">Luma AI</a>
+        and a research scientist at NVIDIA.
+      </p>
     </div>
+    <img src="/assets/work/field.svg" alt="" width="340" height="240" />
   </section>
 
   <section class="section" id="work">
-    <p class="section-label">Recent Work</p>
-    <div class="work-list">
-      <article class="work-item">
-        <h2><a href="https://lumalabs.ai/uni-1">Uni-1</a></h2>
+    <h2 class="section-label">Selected Work</h2>
+    <article class="project">
+      <WorkClip name="muse-video-2" label="Muse Video 2 cliff dive" comparison />
+      <div>
+        <h3><a href="https://dev.meta.ai/models/muse-video">Muse Video 2</a></h3>
         <p>
-          A multimodal reasoning model for image generation and editing. Uni-1 is
-          built around understanding intention, following directions, spatial
-          reasoning, reference-guided generation, and culture-aware visual creation.
+          Meta’s video model generates scenes with synchronized dialogue, music,
+          and sound effects. It can also edit an existing clip or continue it into the next shot.
         </p>
-      </article>
+      </div>
+    </article>
 
-      <article class="work-item">
-        <h2><a href="https://lumalabs.ai/ray">Ray</a></h2>
+    <article class="project">
+      <figure>
+        <a href={museImage2}>
+          <img src="/assets/work/muse-image-2.webp" alt="Two bare trees against a sunlit red dune in Deadvlei" width="800" height="600" loading="lazy" />
+        </a>
+        <figcaption>Muse Image 2</figcaption>
+      </figure>
+      <div>
+        <h3><a href={museImage}>Muse Image</a> <span>&amp;</span> <a href={museImage2}>Muse Image 2</a></h3>
         <p>
-          Luma's family of video generation models focused on coherent motion,
-          camera-aware generation, and creative control.
+          Muse Image supports
+          conversational editing and web search. Muse Image 2 can combine multiple
+          visual references and keep a character consistent across scenes.
         </p>
-      </article>
+      </div>
+    </article>
 
-      <article class="work-item">
-        <h2><a href="https://github.com/ermongroup/ddim">Diffusion Models</a></h2>
+    <article class="project">
+      <figure>
+        <a href={uni}>
+          <img src="/assets/work/uni-1.webp" alt="A golden eagle in flight, sunlight catching its outstretched wings" width="800" height="457" loading="lazy" />
+        </a>
+      </figure>
+      <div>
+        <h3><a href={uni}>Uni-1</a></h3>
         <p>
-          I created DDIM, an early accelerated sampler for diffusion models, and
-          worked on image-to-image generation, inverse problems, and controllable
-          generative modeling.
+          Luma’s multimodal model combines visual understanding with image generation
+          and editing. It can reason about spatial relationships and follow instructions
+          that refer to specific parts of an image.
         </p>
-      </article>
-    </div>
+      </div>
+    </article>
+
+    <article class="project">
+      <WorkClip name="ray" label="Ray3.14 octopus in a laundromat" />
+      <div>
+        <h3><a href="https://lumalabs.ai/ray">Ray</a></h3>
+        <p>
+          Luma’s family of video models lets creators control how subjects move
+          and how the camera follows them. This clip is from the
+          <a href="https://lumalabs.ai/news/ray3_14">Ray3.14 release</a>.
+        </p>
+      </div>
+    </article>
+
+    <article class="project">
+      <DdimDemo />
+      <div>
+        <h3><a href="https://github.com/ermongroup/ddim">Denoising Diffusion Implicit Models (DDIM)</a></h3>
+        <p>
+          My coauthors and I introduced DDIM, a way to generate samples from
+          trained diffusion models in far fewer steps without retraining them.
+        </p>
+        <p class="demo-note">Each dot starts as Gaussian noise. The copper lines trace six particles as
+          the cloud forms two crescents. Compare 6 or 24 DDIM steps with a numerical
+          solution of the <a href="https://arxiv.org/abs/2010.02502">probability flow ODE</a>
+          from the same starting points.</p>
+      </div>
+    </article>
   </section>
 
   <section class="section" id="background">
-    <p class="section-label">Background</p>
-    <p>
-      At Luma, I led research through the pivots from 3D generation models with
-      Genie to video generation models with Ray, and then to unified multimodal
-      models with Uni-1. Across those shifts, I worked across the full modeling
-      stack, including model architectures, training infrastructure, and data
-      processing.
-    </p>
-    <p>
-      Before Luma, I was a research scientist at NVIDIA Research, working across
-      multimodal generation and AI foundation model projects. I was previously a
-      postdoc at Stanford with <a href="http://cs.stanford.edu/~ermon">Stefano Ermon</a>,
-      where I also completed my Ph.D. in Computer Science.
-    </p>
-    <p>
-      For the complete publication list, please see
-      <a href="https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en">Google Scholar</a>.
-    </p>
+    <h2 class="section-label">Background</h2>
+    <div>
+      <p>I’m an AI Research Scientist at Meta TBD Labs.</p>
+      <p>
+        I led research at Luma AI as we moved from 3D generation with Genie to
+        video generation with Ray and then to multimodal reasoning with Uni-1.
+        I worked on model architectures, training infrastructure, and data processing.
+      </p>
+      <p>
+        Before Luma, I worked on multimodal generation at NVIDIA Research.
+        I earned my Ph.D. in Computer Science at Stanford and stayed on as a postdoc
+        with <a href="https://cs.stanford.edu/~ermon">Stefano Ermon</a>.
+        My earlier research included image-to-image generation, inverse problems,
+        and controllable generative modeling.
+      </p>
+      <p>For the complete publication list, please see <a href={scholar}>Google Scholar</a>.</p>
+    </div>
   </section>
 
   <section class="section" id="writing">
-    <p class="section-label">Writing</p>
-    <div class="work-list">
-      <article class="work-item">
-        <h2><a href="/blog/inference-time-scaling/">Inference-Time Scaling for Generative Pre-Training</a></h2>
-        <p>
-          A short note on the false dichotomy between autoregression and diffusion,
-          why flow maps help, and what this might mean for language models.
-        </p>
-      </article>
-    </div>
+    <h2 class="section-label">Writing</h2>
+    <article>
+      <h3><a href="/blog/inference-time-scaling/">Inference-Time Scaling for Generative Pre-Training</a></h3>
+      <p>
+        A short note on the false dichotomy between autoregression and diffusion,
+        why flow maps help, and what this might mean for language models.
+      </p>
+    </article>
   </section>
 </Layout>

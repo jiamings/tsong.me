@@ -22,10 +22,10 @@ const {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
-  <body>
+  <body class:list={{ home: Astro.slots.has("header") }}>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/">Jiaming Song</a>
+        <slot name="header"><a class="brand" href="/">Jiaming Song</a></slot>
       </div>
     </header>
     <main class="container page">
