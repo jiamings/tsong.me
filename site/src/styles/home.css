@@ -1,0 +1,129 @@
+.home {
+  --text: #1e2524;
+  --muted: #484f4c;
+  --accent: #10685f;
+  --accent-dark: #08483f;
+  --bg: #faf9f5;
+  --rule: #d9dcd5;
+  --label: #485852;
+  --columns: minmax(0, 32fr) minmax(0, 63fr);
+  line-height: 1.52;
+  padding-bottom: 2rem;
+}
+
+.home .container { width: min(91%, 1010px); }
+.home .site-header { position: static; background: none; backdrop-filter: none; border: 0; }
+.home .header-inner { padding: 0; }
+.home p { margin: 0; color: var(--muted); max-width: 68ch; text-wrap: pretty; }
+.home p + p { margin-top: 1rem; }
+.home a { text-underline-offset: .19em; }
+.home p a { text-decoration: underline; text-decoration-color: #8bb7aa; }
+.home a:hover { text-decoration-color: currentColor; }
+.home a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.profile {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 0 1.65rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.profile .brand { font-size: 1.65rem; line-height: 1.2; letter-spacing: -.025em; }
+.profile p { font-size: 1rem; margin-top: .24rem; }
+.profile nav { display: flex; flex-wrap: wrap; gap: .25rem 1.35rem; font-size: 1rem; }
+.profile nav a { color: var(--text); padding: .5rem 0; }
+
+.hero {
+  padding: 3.9rem 0 4.1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 2.06fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.hero img { width: 100%; height: auto; }
+.hero h1 {
+  font: 400 clamp(2.25rem, 4.67vw, 3.24rem)/1.1 "Iowan Old Style", Georgia, serif;
+  letter-spacing: -.043em;
+  margin: 0 0 1.35rem;
+  text-wrap: balance;
+}
+.hero em { color: var(--accent); }
+.hero p { font-size: 1.16rem; max-width: 59ch; line-height: 1.5; }
+
+.section { padding: 2.1rem 0 3.15rem; border-top: 1px solid #83918a; }
+.home .section-label { font-weight: 600; margin: .22rem 0 0; letter-spacing: .14em; }
+#work { padding: 1.1rem 0 1.6rem; }
+#work .section-label { margin-bottom: .15rem; }
+.project, #background, #writing {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 5%;
+}
+.project { padding: 1.6rem 0; align-items: center; }
+.project + .project { border-top: 1px solid var(--rule); }
+.section h3 {
+  margin: 0 0 .5rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.project h3 a { color: var(--text); }
+.project h3 span { color: var(--muted); font-weight: 400; }
+.project h3 a::after {
+  content: "↗" / "";
+  margin-left: .32em;
+  font: 400 .68em system-ui;
+  color: var(--accent);
+  vertical-align: .12em;
+}
+.project figure {
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #e5ece7;
+}
+.project figure a { position: absolute; inset: 0; }
+.project figure a, .project figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.project figure a:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.project figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  color: white;
+  font-size: .84rem;
+  padding: 1.35rem .8rem .5rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 65%));
+  pointer-events: none;
+}
+.demo-note { font-size: .94rem; }
+.project:has(.demo[hidden]) .demo-note { display: none; }
+.project:has(.demo[hidden]) > div:last-child { grid-column: 2; }
+
+@media (max-width: 820px) {
+  .home .container { width: min(89%, 680px); }
+  .profile { flex-direction: column; align-items: flex-start; gap: .45rem; padding: 1.6rem 0 1rem; }
+  .profile nav { gap: 0 1rem; font-size: .95rem; }
+  .hero { display: block; padding: 2.35rem 0 2.7rem; }
+  .hero img { display: none; }
+  .hero h1 { font-size: clamp(2rem, 8.6vw, 2.85rem); letter-spacing: -.035em; }
+  .hero p { font-size: 1.08rem; }
+  .section { padding: 1.7rem 0 2rem; }
+  .section h3 { font-size: 1.28rem; }
+  #background, #writing { display: block; }
+  .home .section-label { margin: 0 0 1rem; }
+}
+@media (max-width: 680px) {
+  .project { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.5rem 0; }
+  #work { padding-bottom: .75rem; }
+  .project:has(.demo[hidden]) > div:last-child { grid-column: 1; }
+}
