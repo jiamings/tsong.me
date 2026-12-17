@@ -2,17 +2,17 @@
 interface Props {
   name: string;
   label: string;
-  comparison?: boolean;
+  inputLabel?: string;
 }
-const { name, label, comparison } = Astro.props;
+const { name, label, inputLabel } = Astro.props;
 const asset = "/assets/work/" + name;
 ---
-<figure class:list={["clip", { comparison }]}>
+<figure class:list={["clip", { comparison: inputLabel }]}>
   <video muted loop playsinline preload="none" poster={asset + ".webp"} src={asset + ".mp4"} aria-label={label}></video>
-  {comparison && (
+  {inputLabel && (
     <div class="wipe" hidden>
       <canvas width="640" height="360" aria-hidden="true"></canvas>
-      <span class="before">3D input</span>
+      <span class="before">{inputLabel}</span>
       <span class="after">Muse Video 2</span>
       <span class="divider" aria-hidden="true">
         <svg width="27" height="27" viewBox="0 0 28 28">
@@ -20,7 +20,7 @@ const asset = "/assets/work/" + name;
           <path d="m11 10-4 4 4 4m6-8 4 4-4 4" fill="none" stroke="#183533" stroke-width="1.6"/>
         </svg>
       </span>
-      <input type="range" min="0" max="100" value="40" aria-label="Compare 3D input on the left with Muse Video 2 on the right" />
+      <input type="range" min="0" max="100" value="40" aria-label={`Compare ${inputLabel} on the left with Muse Video 2 on the right`} />
     </div>
   )}
   <button class="playback" hidden aria-label={"Play " + label}>
@@ -33,6 +33,7 @@ const asset = "/assets/work/" + name;
 
 <script>
   function setupWipe(wipe: HTMLElement, video: HTMLVideoElement) {
+    const inputLabel = wipe.querySelector(".before")!.textContent;
     const slider = wipe.querySelector("input")!;
     const canvas = wipe.querySelector("canvas")!;
     const ctx = canvas.getContext("2d")!;
@@ -50,7 +51,7 @@ const asset = "/assets/work/" + name;
     function updateSplit() {
       const value = slider.valueAsNumber;
       wipe.style.setProperty("--split", value + "%");
-      slider.setAttribute("aria-valuetext", value + "% 3D input, " + (100 - value) + "% Muse Video 2");
+      slider.setAttribute("aria-valuetext", `${value}% ${inputLabel}, ${100 - value}% Muse Video 2`);
       paint();
     }
     slider.addEventListener("pointermove", (event) => {

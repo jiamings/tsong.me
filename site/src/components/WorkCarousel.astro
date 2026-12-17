@@ -1,0 +1,164 @@
+---
+import WorkClip from "./WorkClip.astro";
+
+type Still = { src: string; alt: string };
+type Clip = { name: string; label: string; inputLabel: string };
+type Props = { label: string } & (
+  | { images: Still[]; clips?: never }
+  | { clips: Clip[]; images?: never }
+);
+const { label, images, clips } = Astro.props;
+const kind = images ? "image" : "video";
+const descriptions = images ? images.map(image => image.alt) : clips.map(clip => clip.label);
+---
+
+<section class="gallery" aria-label={`${label} examples`} aria-roledescription="carousel" data-slides={JSON.stringify(images)}>
+  {images && (
+    <a class="preview" href={images[0].src} aria-label={`Enlarge image — ${images[0].alt}`}>
+      <img {...images[0]} loading="lazy" draggable="false" />
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" />
+      </svg>
+    </a>
+  )}
+  {clips?.map((clip, i) => (
+    <div class="example" hidden={i !== 0}>
+      <WorkClip {...clip} />
+    </div>
+  ))}
+  <div class="navigation" hidden>
+    <button data-dir="-1" aria-label={`Previous ${kind}`}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    {descriptions.map((description, i) => (
+      <button data-slide={i} aria-label={`Show ${kind} ${i + 1} — ${description}`} aria-current={i === 0 ? "true" : "false"}></button>
+    ))}
+    <button data-dir="1" aria-label={`Next ${kind}`}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <span class="sr-only" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  {images && (
+    <dialog aria-label={`Enlarged ${label} gallery`}>
+      <button class="close" aria-label="Close gallery" autofocus>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+      <img alt="" draggable="false" />
+    </dialog>
+  )}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".gallery").forEach((gallery) => {
+    const nav = gallery.querySelector<HTMLElement>(".navigation")!;
+    const status = nav.querySelector("span")!;
+    const dots = nav.querySelectorAll("button[data-slide]");
+    const examples = gallery.querySelectorAll<HTMLElement>(".example");
+    let index = 0;
+
+    function show(next: number) {
+      index = (next + dots.length) % dots.length;
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+      const description = examples.length ? showClip(index) : showImage(index);
+      status.textContent = `${index + 1} of ${dots.length}. ${description}`;
+    }
+
+    function showClip(index: number) {
+      examples.forEach((example, i) => { example.hidden = i !== index; });
+      return examples[index].querySelector("video")!.getAttribute("aria-label");
+    }
+
+    nav.hidden = false;
+    nav.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => {
+        show(button.dataset.dir ? index + Number(button.dataset.dir) : Number(button.dataset.slide));
+      });
+    });
+    gallery.addEventListener("keydown", (event) => {
+      if (event.target instanceof HTMLInputElement) return;
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      show(index + (event.key === "ArrowLeft" ? -1 : 1));
+    });
+
+    if (!gallery.dataset.slides) return;
+    const slides: { src: string; alt: string }[] = JSON.parse(gallery.dataset.slides);
+    const preview = gallery.querySelector("a")!;
+    const small = preview.querySelector("img")!;
+    const dialog = gallery.querySelector("dialog")!;
+    const large = dialog.querySelector("img")!;
+
+    function showImage(index: number) {
+      const { src, alt } = slides[index];
+      preview.href = src;
+      preview.setAttribute("aria-label", "Enlarge image — " + alt);
+      small.src = src;
+      small.alt = alt;
+      if (dialog.open) {
+        large.src = src;
+        large.alt = alt;
+      }
+      return alt;
+    }
+
+    // Keep one set of controls and a single selection in both views.
+    preview.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.append(nav);
+      dialog.showModal();
+      show(index);
+    });
+    dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => preview.after(nav));
+
+    for (const image of [small, large]) {
+      let startX = 0;
+      image.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        startX = event.clientX;
+        image.setPointerCapture(event.pointerId);
+      });
+      image.addEventListener("pointerup", (event) => {
+        if (!image.hasPointerCapture(event.pointerId)) return;
+        const distance = event.clientX - startX;
+        if (Math.abs(distance) < 36) return;
+        show(index + (distance < 0 ? 1 : -1));
+        // A swipe on the thumbnail should not also open the enlarged view.
+        image.addEventListener("click", (click) => {
+          click.preventDefault();
+          click.stopPropagation();
+        }, { once: true, signal: AbortSignal.timeout(400) });
+      });
+    }
+  });
+</script>
+
+<style>
+  .gallery { position: relative; min-width: 0; color: var(--accent-dark); }
+  .preview { display: block; position: relative; aspect-ratio: 16/9; border-radius: 5px; overflow: hidden; cursor: zoom-in; }
+  img { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; user-select: none; }
+  .preview img { position: absolute; inset: 0; object-fit: cover; }
+  /* Keep the vertical inscription and seal visible against the poster's paper color. */
+  .preview img[src$="/sparrow.webp"] { object-fit: contain; background: #f6eee6; }
+  svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .preview svg { position: absolute; top: .5rem; right: .5rem; padding: 5px; color: white; background: #11201eb3; border-radius: 50%; pointer-events: none; }
+  .navigation:not([hidden]) { display: flex; align-items: center; justify-content: center; margin-top: .25rem; }
+  button { display: grid; place-items: center; border: none; color: inherit; background: none; cursor: pointer; padding: 0; width: 40px; height: 38px; border-radius: 50%; }
+  button:hover { background: rgb(120 145 140 / 16%); }
+  button:focus-visible { outline: 2px solid currentColor; }
+  [data-slide] { width: 26px; }
+  [data-slide]::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .32; }
+  [data-slide]:hover::after, [aria-current="true"]::after { opacity: 1; }
+  [aria-current="true"]::after { transform: scale(1.45); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  dialog { background: transparent; color: white; border: 0; padding: 0; max-width: 96vw; max-height: 96dvh; }
+  dialog::backdrop { background: rgb(12 17 16 / 96%); }
+  dialog img { width: 94vw; height: calc(94dvh - 90px); cursor: grab; }
+  .close { margin: 0 2px .25rem auto; }
+  :global(html:has(.gallery dialog[open])) { overflow: hidden; }
+</style>

@@ -91,9 +91,6 @@
   border-radius: 5px;
   background: #e5ece7;
 }
-.project figure a { position: absolute; inset: 0; }
-.project figure a, .project figure img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.project figure a:focus-visible { outline: 3px solid white; outline-offset: -5px; }
 .demo-note { font-size: .94rem; }
 .project:has(.demo[hidden]) .demo-note { display: none; }
 .project:has(.demo[hidden]) > div:last-child { grid-column: 2; }
