@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import WorkCarousel from "../components/WorkCarousel.astro";
 import WorkClip from "../components/WorkClip.astro";
 import DdimDemo from "../components/DdimDemo.astro";
 import "../styles/home.css";
@@ -7,6 +8,28 @@ import "../styles/home.css";
 const museImage = "https://dev.meta.ai/docs/muse-image#muse-image-1";
 const museImage2 = "https://dev.meta.ai/models/muse-image";
 const uni = "https://lumalabs.ai/uni-1";
+const museImages = [
+  { file: "sparrow", alt: "A sparrow on a wire above the Chinese saying 麻雀虽小，五脏俱全 and a red seal" },
+  { file: "mars", alt: "An astronaut eating ramen at a lantern-lit stall on Mars at dusk" },
+  { file: "rooftop", alt: "A man watering a rooftop garden above a sea of clouds at sunrise" },
+  { file: "cathedral", alt: "A desk lit by a shaft of daylight in a vast Gothic cathedral" },
+  { file: "salt-flat", alt: "A long dinner table under string lights on a salt flat at twilight" },
+  { file: "neighbors", alt: "A woman offering tea to a translucent alien across a garden fence" },
+].map(({ file, alt }) => ({ src: "/assets/work/muse-image/" + file + ".webp", alt }));
+const uniImages = [
+  { src: "/assets/work/uni-1.webp", alt: "A golden eagle in flight, sunlight catching its outstretched wings" },
+  { src: "/assets/work/uni-1/torii.webp", alt: "A torii gate reflected in still water at dusk" },
+  { src: "/assets/work/uni-1/market.webp", alt: "A sunlit market alley lined with lanterns and mounds of spices" },
+  { src: "/assets/work/uni-1/ballerina.webp", alt: "A ballerina spreading a red skirt in a circle under a spotlight" },
+  { src: "/assets/work/uni-1/bridge.webp", alt: "A black-and-white view of a suspension bridge disappearing into fog" },
+  { src: "/assets/work/uni-1/samurai.webp", alt: "A samurai in motion with a drawn sword against a deep blue background" },
+];
+const museClips = [
+  { name: "muse-video-2", label: "The Cliff Dive", inputLabel: "3D input" },
+  { name: "muse-flood", label: "The Flood", inputLabel: "Original" },
+  { name: "muse-night-bus", label: "The Night Bus", inputLabel: "Original" },
+  { name: "muse-pool", label: "Put Me in It", inputLabel: "Original" },
+];
 const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
 ---
 
@@ -40,7 +63,7 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
   <section class="section" id="work">
     <h2 class="section-label">Selected Work</h2>
     <article class="project">
-      <WorkClip name="muse-video-2" label="Muse Video 2 cliff dive" comparison />
+      <WorkCarousel label="Muse Video 2" clips={museClips} />
       <div>
         <h3><a href="https://dev.meta.ai/models/muse-video">Muse Video 2</a></h3>
         <p>
@@ -51,12 +74,7 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
     </article>
 
     <article class="project">
-      <figure>
-        <a href={museImage2}>
-          <img src="/assets/work/muse-image-2.webp" alt="Two bare trees against a sunlit red dune in Deadvlei" width="800" height="600" loading="lazy" />
-        </a>
-        <figcaption>Muse Image 2</figcaption>
-      </figure>
+      <WorkCarousel label="Muse Image" images={museImages} />
       <div>
         <h3><a href={museImage}>Muse Image</a> <span>&amp;</span> <a href={museImage2}>Muse Image 2</a></h3>
         <p>
@@ -68,11 +86,7 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
     </article>
 
     <article class="project">
-      <figure>
-        <a href={uni}>
-          <img src="/assets/work/uni-1.webp" alt="A golden eagle in flight, sunlight catching its outstretched wings" width="800" height="457" loading="lazy" />
-        </a>
-      </figure>
+      <WorkCarousel label="Uni-1" images={uniImages} />
       <div>
         <h3><a href={uni}>Uni-1</a></h3>
         <p>
