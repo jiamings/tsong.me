@@ -28,9 +28,8 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
     <div>
       <h1>I build multimodal AI systems for <em>general intelligence.</em></h1>
       <p>
-        I worked on <a href={museImage}>Muse Image</a> and its successor,
-        <a href={museImage2}>Muse Image 2</a>, as well as
-        <a href="https://research.meta.ai/blog/muse-video2-and-image2">Muse Video 2</a>.
+        I worked on <a href="https://research.meta.ai/blog/muse-video2-and-image2">Muse Video 2</a>,
+        <a href={museImage}>Muse Image</a>, and <a href={museImage2}>Muse Image 2</a>.
         Previously, I was Chief Scientist at <a href="https://lumalabs.ai/">Luma AI</a>
         and a research scientist at NVIDIA.
       </p>
@@ -104,7 +103,10 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
           My coauthors and I introduced DDIM, a way to generate samples from
           trained diffusion models in far fewer steps without retraining them.
         </p>
-        <p class="demo-note">Drag the slider to follow a 2D example from noise to two interlocking crescents.</p>
+        <p class="demo-note">Each dot starts as Gaussian noise. The copper lines trace six particles as
+          the cloud forms two crescents. Compare 6 or 24 DDIM steps with a numerical
+          solution of the <a href="https://arxiv.org/abs/2010.02502">probability flow ODE</a>
+          from the same starting points.</p>
       </div>
     </article>
   </section>
@@ -112,6 +114,7 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
   <section class="section" id="background">
     <h2 class="section-label">Background</h2>
     <div>
+      <p>I’m an AI Research Scientist at Meta TBD Labs.</p>
       <p>
         I led research at Luma AI as we moved from 3D generation with Genie to
         video generation with Ray and then to multimodal reasoning with Uni-1.

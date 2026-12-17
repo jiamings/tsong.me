@@ -9,7 +9,20 @@ const asset = "/assets/work/" + name;
 ---
 <figure class:list={["clip", { comparison }]}>
   <video muted loop playsinline preload="none" poster={asset + ".webp"} src={asset + ".mp4"} aria-label={label}></video>
-  {comparison && <button class="compare" hidden>Show 3D input</button>}
+  {comparison && (
+    <div class="wipe" hidden>
+      <canvas width="640" height="360" aria-hidden="true"></canvas>
+      <span class="before">3D input</span>
+      <span class="after">Muse Video 2</span>
+      <span class="divider" aria-hidden="true">
+        <svg width="27" height="27" viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="13" fill="white" />
+          <path d="m11 10-4 4 4 4m6-8 4 4-4 4" fill="none" stroke="#183533" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <input type="range" min="0" max="100" value="40" aria-label="Compare 3D input on the left with Muse Video 2 on the right" />
+    </div>
+  )}
   <button class="playback" hidden aria-label={"Play " + label}>
     <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
       <path class="play" d="M5 2L18 10L5 18Z"/>
@@ -19,11 +32,66 @@ const asset = "/assets/work/" + name;
 </figure>
 
 <script>
+  function setupWipe(wipe: HTMLElement, video: HTMLVideoElement) {
+    const slider = wipe.querySelector("input")!;
+    const canvas = wipe.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const { width, height } = canvas;
+    const poster = new Image();
+
+    // Both halves come from the same decoded frame, including when paused.
+    function paint() {
+      const source = video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA ? video : poster;
+      if (source === poster && !poster.naturalWidth) return;
+      const split = Math.round(width * slider.valueAsNumber / 100);
+      if (split > 0) ctx.drawImage(source, 0, 0, split, height, 0, 0, split, height);
+      if (split < width) ctx.drawImage(source, split, height, width - split, height, split, 0, width - split, height);
+    }
+    function updateSplit() {
+      const value = slider.valueAsNumber;
+      wipe.style.setProperty("--split", value + "%");
+      slider.setAttribute("aria-valuetext", value + "% 3D input, " + (100 - value) + "% Muse Video 2");
+      paint();
+    }
+    slider.addEventListener("pointermove", (event) => {
+      // Native range interaction handles touch, drag, and keyboard. Hover also
+      // reaches both endpoints without a click or a thumb-width offset.
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      const rect = slider.getBoundingClientRect();
+      slider.valueAsNumber = Math.round(100 * (event.clientX - rect.left) / rect.width);
+      updateSplit();
+    });
+    slider.addEventListener("input", updateSplit);
+    poster.onload = paint;
+    poster.src = video.poster;
+    video.addEventListener("loadeddata", paint);
+    video.addEventListener("pause", paint);
+    video.addEventListener("seeked", paint);
+
+    const schedule = (callback: () => void) => {
+      if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(callback);
+      else requestAnimationFrame(callback);
+    };
+    let pending = false;
+    function nextFrame() {
+      if (pending || video.paused) return;
+      pending = true;
+      schedule(() => {
+        pending = false;
+        paint();
+        nextFrame();
+      });
+    }
+    video.addEventListener("playing", nextFrame);
+    updateSplit();
+    wipe.hidden = false;
+  }
+
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   document.querySelectorAll<HTMLElement>(".clip").forEach((clip) => {
     const video = clip.querySelector("video")!;
     const playback = clip.querySelector<HTMLButtonElement>(".playback")!;
-    const compare = clip.querySelector<HTMLButtonElement>(".compare");
+    const wipe = clip.querySelector<HTMLElement>(".wipe");
     let autoplay = !reducedMotion.matches;
     let visible = false;
     const syncButton = () => {
@@ -39,13 +107,7 @@ const asset = "/assets/work/" + name;
       if (autoplay) play();
       else video.pause();
     });
-    if (compare) {
-      compare.hidden = false;
-      compare.addEventListener("click", () => {
-        const input = clip.classList.toggle("input");
-        compare.textContent = input ? "Show film" : "Show 3D input";
-      });
-    }
+    if (wipe) setupWipe(wipe, video);
     const update = () => {
       if (visible && !document.hidden && autoplay) play();
       else video.pause();
@@ -66,7 +128,39 @@ const asset = "/assets/work/" + name;
   video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Meta's comparison file stacks the input over its output at the same timestamp. */
   .comparison video { height: 200%; transform: translateY(-50%); }
-  .comparison.input video { transform: none; }
+  .wipe, canvas, input { position: absolute; inset: 0; width: 100%; height: 100%; }
+  input { margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .wipe:focus-within { outline: 3px solid white; outline-offset: -4px; }
+  .before, .after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: .55rem .7rem 1.5rem;
+    color: white;
+    background: linear-gradient(rgb(0 0 0 / 58%), transparent);
+    font-size: .82rem;
+    font-weight: 600;
+  }
+  .before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .after { text-align: right; clip-path: inset(0 0 0 var(--split)); }
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    transform: translateX(-50%);
+    width: 2px;
+    background: white;
+    box-shadow: 0 0 4px #163b3944;
+  }
+  .divider svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 1px 3px #11252244);
+  }
   button {
     position: absolute;
     bottom: .6rem;
@@ -80,7 +174,6 @@ const asset = "/assets/work/" + name;
   }
   button:hover { background: #132320; }
   button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
-  .compare { left: .6rem; padding-inline: .85rem; }
   .playback { right: .6rem; width: 36px; }
   svg { display: block; margin: auto; }
   .playing .play, .playback:not(.playing) .pause { display: none; }

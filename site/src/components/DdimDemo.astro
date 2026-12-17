@@ -1,64 +1,178 @@
 <div class="demo" hidden>
-  <canvas width="800" height="366" role="img" aria-label="DDIM samples converging from Gaussian noise to two crescents"></canvas>
-  <label>
-    <span>Step <output></output></span>
-    <input type="range" min="0" max="24" value="24" aria-label="DDIM denoising step" />
-  </label>
+  <div class="modes" role="group" aria-label="Sampling method">
+    <button data-steps="6" aria-pressed="false">6 steps</button>
+    <button data-steps="24" aria-pressed="true">24 steps</button>
+    <button data-steps="96" aria-pressed="false">ODE</button>
+  </div>
+  <canvas width="800" height="500" role="img" aria-label="Particles moving from Gaussian noise into two crescents. Copper lines trace selected particles."></canvas>
+  <div class="controls">
+    <button class="play" aria-label="Play sampling">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path class="start" d="M5 2L18 10L5 18Z" />
+        <path class="pause" d="M4 3H8V17H4ZM12 3H16V17H12Z" />
+        <path class="replay" fill="none" stroke="currentColor" stroke-width="2" d="M3 8a7 7 0 1 1 .5 6M3 2v6h6"/>
+      </svg>
+    </button>
+    <input type="range" min="0" max="24" value="0" aria-label="Denoising progress" />
+    <span class="progress"></span>
+  </div>
 </div>
 
 <script>
   import { sampleMoons } from "../lib/ddim";
+
   const demo = document.querySelector<HTMLElement>(".demo")!;
   const slider = demo.querySelector("input")!;
-  const output = demo.querySelector("output")!;
+  const progress = demo.querySelector<HTMLElement>(".progress")!;
+  const play = demo.querySelector<HTMLButtonElement>(".play")!;
+  const modes = demo.querySelectorAll<HTMLButtonElement>(".modes button");
   const canvas = demo.querySelector("canvas")!;
-  const context = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d")!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const duration = 6500;
+  // Fixed particle identities make the paths comparable across solvers.
+  const tracked = [0, 64, 171, 255, 69, 467];
+  const cache = new Map<number, Float32Array[]>();
+  let frames: Float32Array[];
+  let steps = 24;
+  let time = 0;
+  let visible = false;
+  let playing = !reducedMotion.matches;
+  let request = 0;
+  let last = 0;
 
-  function setup() {
-    const frames = sampleMoons(720, Number(slider.max));
-    function draw() {
-      const points = frames[slider.valueAsNumber];
-      output.value = slider.value + " / " + slider.max;
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = "rgba(4, 88, 79, 0.74)";
-      context.beginPath();
-      for (let i = 0; i < points.length; i += 2) {
-        const x = 400 + points[i] * 159;
-        const y = 183 - points[i + 1] * 159;
-        context.moveTo(x + 3, y);
-        context.arc(x, y, 3, 0, 2 * Math.PI);
+  function draw() {
+    const step = time * steps;
+    const index = Math.floor(step);
+    const current = frames[index], next = frames[Math.min(index + 1, steps)];
+    // Interpolate for display only. The dots on each path mark actual DDIM evaluations.
+    const position = (i: number) => current[i] + (step - index) * (next[i] - current[i]);
+    const x = (value: number) => 400 + value * 103;
+    const y = (value: number) => 250 - value * 103;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(4, 88, 79, 0.68)";
+    ctx.beginPath();
+    for (let i = 0; i < current.length; i += 2) {
+      const px = x(position(i)), py = y(position(i + 1));
+      ctx.moveTo(px + 3, py);
+      ctx.arc(px, py, 3, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    for (const id of tracked) {
+      const i = id * 2;
+      const px = x(position(i)), py = y(position(i + 1));
+      ctx.strokeStyle = "#b04d20";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x(frames[0][i]), y(frames[0][i + 1]));
+      for (let k = 1; k <= index; k++) ctx.lineTo(x(frames[k][i]), y(frames[k][i + 1]));
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      const dot = (cx: number, cy: number, radius: number, fill: string) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      dot(x(frames[0][i]), y(frames[0][i + 1]), 6, "#fffaf0");
+      ctx.stroke();
+      if (steps !== 96) {
+        for (let k = 1; k <= index; k++) dot(x(frames[k][i]), y(frames[k][i + 1]), 3.4, "#a24017");
       }
-      context.fill();
+      dot(px, py, 10, "#fffaf0");
+      dot(px, py, 7, "#bb4a16");
     }
-    draw();
-    slider.addEventListener("input", draw);
+    slider.value = String(Math.round(step));
+    progress.textContent = steps === 96 ? Math.round(time * 100) + "%" : slider.value + " / " + steps;
+    slider.setAttribute("aria-valuetext", time === 0 ? "Gaussian noise" : time === 1 ? "Two crescents" : progress.textContent);
   }
-  demo.hidden = false;
-  const observer = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) {
-      setup();
-      observer.disconnect();
+
+  function tick(now: number) {
+    time = Math.min(1, time + Math.max(0, now - last) / duration);
+    last = Math.max(last, now);
+    draw();
+    if (time < 1) request = requestAnimationFrame(tick);
+    else {
+      playing = false;
+      sync();
     }
-  }, { rootMargin: "400px" });
-  observer.observe(demo);
+  }
+
+  function sync() {
+    cancelAnimationFrame(request);
+    const running = playing && visible && !document.hidden;
+    play.dataset.state = running ? "pause" : time === 1 ? "replay" : "start";
+    play.setAttribute("aria-label", running ? "Pause sampling" : time === 1 ? "Replay sampling" : "Play sampling");
+    if (running) {
+      last = performance.now() + (time === 0 ? 700 : 0);
+      request = requestAnimationFrame(tick);
+    }
+  }
+
+  function select(n: number) {
+    steps = n;
+    if (!cache.has(n)) cache.set(n, sampleMoons(720, n, n === 96 ? "ode" : "ddim"));
+    frames = cache.get(n)!;
+    slider.max = String(n);
+    modes.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.steps) === n)));
+    draw();
+    sync();
+  }
+
+  modes.forEach(button => button.addEventListener("click", () => select(Number(button.dataset.steps))));
+  slider.addEventListener("input", () => {
+    playing = false;
+    time = slider.valueAsNumber / steps;
+    draw();
+    sync();
+  });
+  play.addEventListener("click", () => {
+    if (time === 1) time = 0;
+    playing = !playing;
+    draw();
+    sync();
+  });
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) playing = false;
+    sync();
+  });
+  document.addEventListener("visibilitychange", sync);
+  select(steps);
+  demo.hidden = false;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.5;
+    sync();
+  }, { threshold: 0.5 }).observe(demo);
 </script>
 
 <style>
   .demo {
     background: #e5efea;
     border-radius: 5px;
-    padding-bottom: .48rem;
+    padding: .45rem .6rem .55rem;
     color: #10544f;
-  }
-  canvas { width: 100%; display: block; }
-  label {
-    display: flex;
-    align-items: center;
-    gap: .8rem;
-    padding: 0 .9rem;
     font-size: .84rem;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
-  input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: #10685f; cursor: pointer; }
+  canvas { width: 100%; display: block; }
+  .controls, .modes { display: flex; gap: .45rem; align-items: center; }
+  button {
+    border: 0;
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    min-height: 32px;
+  }
+  button:hover { background: #d4e5df; }
+  .modes button { flex: 1; }
+  .modes button[aria-pressed="true"] { background: #fff; font-weight: 600; }
+  .play { width: 32px; display: grid; place-items: center; }
+  .play path { display: none; }
+  [data-state="start"] .start, [data-state="pause"] .pause, [data-state="replay"] .replay { display: block; }
+  .progress { text-align: center; min-width: 3.3rem; }
+  input { flex: 1; min-width: 0; height: 30px; margin: 0; accent-color: #10685f; cursor: pointer; }
 </style>
