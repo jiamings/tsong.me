@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import MuseCarousel from "../components/MuseCarousel.astro";
 import WorkClip from "../components/WorkClip.astro";
 import DdimDemo from "../components/DdimDemo.astro";
 import "../styles/home.css";
@@ -51,12 +52,7 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
     </article>
 
     <article class="project">
-      <figure>
-        <a href={museImage2}>
-          <img src="/assets/work/muse-image-2.webp" alt="Two bare trees against a sunlit red dune in Deadvlei" width="800" height="600" loading="lazy" />
-        </a>
-        <figcaption>Muse Image 2</figcaption>
-      </figure>
+      <MuseCarousel />
       <div>
         <h3><a href={museImage}>Muse Image</a> <span>&amp;</span> <a href={museImage2}>Muse Image 2</a></h3>
         <p>
