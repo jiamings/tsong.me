@@ -25,9 +25,9 @@ I'd like to generate both tokens in one forward pass. So I give the model two
 prediction heads. The first learns the distribution of the first word and the
 second learns the distribution of the second word. Both see the same prompt.
 
-The first head gives *high* a probability of 1/4. The second gives *house* a
-probability of 1/4. Both are exactly right. If I draw independently from the
-two heads, I get *high house* with probability 1/16.
+The first head gives *high* a probability of $1/4$. The second gives *house* a
+probability of $1/4$. Both are exactly right. If I draw independently from the
+two heads, I get *high house* with probability $1/16$.
 
 <figure class="blog-figure">
   <table class="poker">
@@ -36,10 +36,10 @@ two heads, I get *high house* with probability 1/16.
       <tr><th scope="col">First word</th><th scope="col">card</th><th scope="col">pair</th><th scope="col">house</th><th scope="col">flush</th></tr>
     </thead>
     <tbody>
-      <tr><th scope="row">high</th><td><strong>1/16</strong></td><td>1/16</td><td>1/16</td><td>1/16</td></tr>
-      <tr><th scope="row">two</th><td>1/16</td><td><strong>1/16</strong></td><td>1/16</td><td>1/16</td></tr>
-      <tr><th scope="row">full</th><td>1/16</td><td>1/16</td><td><strong>1/16</strong></td><td>1/16</td></tr>
-      <tr><th scope="row">straight</th><td>1/16</td><td>1/16</td><td>1/16</td><td><strong>1/16</strong></td></tr>
+      <tr><th scope="row">high</th><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">two</th><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">full</th><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">straight</th><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td></tr>
     </tbody>
   </table>
   <figcaption>Only the four pairs in bold are on the list. Together they get 25% of the probability.</figcaption>
@@ -48,7 +48,7 @@ two heads, I get *high house* with probability 1/16.
 With a second pass, I can do something simple. I train the model to
 predict the second word **given the first**. At inference time, I'd draw
 the first word and feed it back in. If I drew *high*, the probability of
-*card* would go from 1/4 to 1.
+*card* would go from $1/4$ to $1$.
 
 I could also solve this in one pass by giving the model four outputs, one
 per hand. Try that with a vocabulary of 50,000 tokens and a separate output
@@ -76,10 +76,12 @@ it to take you all the way to the end.
 
 In a rectified flow, a DDIM-style step uses the velocity at the start of the interval.
 
-<p class="flow-equation"><var>x</var><sub>s</sub> = <var>x</var><sub>t</sub> + (<var>s</var> − <var>t</var>) <var>v</var>(<var>x</var><sub>t</sub>, <var>t</var>)</p>
+$$
+x_s = x_t + (s-t)\,v(x_t,t)
+$$
 
-The sampler knows the target time <var>s</var>. The velocity network sees only the
-current state <var>x</var><sub>t</sub> and time <var>t</var>. Changing <var>s</var> scales the vector you already
+The sampler knows the target time $s$. The velocity network sees only the
+current state $x_t$ and time $t$. Changing $s$ scales the vector you already
 have. Every destination you can reach in one step lies on the same line.
 
 Even a perfect estimate of the tangent leaves you with this problem. Take
@@ -87,27 +89,45 @@ several steps and you get to recompute the tangent as the path bends. Take
 one step and you need the direction of the chord joining your starting point
 to your destination. Which chord you want depends on where you plan to stop.
 
-<figure class="imm-flow-figure">
-  <div class="imm-flow-media-grid">
-    <div class="imm-flow-panel">
-      <video autoplay loop muted playsinline preload="metadata" src="https://static.cdn-luma.com/files/blog/imm/DDTI%20FINAL.mp4"></video>
-      <figcaption>
-        <strong>DDIM-style step.</strong> Change the target time and the step
-        gets longer or shorter. The direction stays fixed.
-      </figcaption>
+<figure class="flow-demo" id="flow-comparison">
+  <div class="flow-plot">
+    <div class="flow-key">
+      <span>ODE path</span>
+      <span>DDIM error <b data-error>0.400</b></span>
     </div>
-    <div class="imm-flow-panel">
-      <video autoplay loop muted playsinline preload="metadata" src="https://static.cdn-luma.com/files/site/home/IMM%20Exported.mp4"></video>
-      <figcaption>
-        <strong>With the target time.</strong> The model can choose a different
-        direction for each destination along the curve.
-      </figcaption>
+    <svg viewBox="0 0 640 300" role="img" aria-label="A flow map jumps straight to the target on a curved trajectory. A single DDIM-style step follows the starting tangent and misses the target.">
+      <path class="orbit" d="M70 250 Q320 250 570 50"/>
+      <path class="gap" d="M570 50 V250"/>
+      <path class="direct" d="M70 250 L570 50"/>
+      <path class="local" d="M70 250 H570"/>
+      <g class="evaluations"></g>
+      <circle cx="70" cy="250" r="6"/>
+      <text x="70" y="286">Start</text>
+      <g class="target" transform="translate(570 50)">
+        <circle r="8"/>
+        <text x="10" y="-20">Flow map</text>
+      </g>
+      <g class="estimate" transform="translate(570 250)">
+        <rect x="-6" y="-6" width="12" height="12" rx="2"/>
+        <text x="-10" y="36">DDIM</text>
+      </g>
+    </svg>
+    <div class="flow-tools" hidden>
+      <button class="animate" type="button" aria-label="Play comparison">Play</button>
+      <label>Target <span class="math-inline">s</span> <span data-time>1.00</span><input aria-label="Target time s" type="range" min="0.30" max="1" step="0.01" value="1" /></label>
+      <div role="group" aria-label="DDIM steps">
+        <span>DDIM steps</span>
+        <button type="button" aria-pressed="true">1</button>
+        <button type="button" aria-pressed="false">4</button>
+        <button type="button" aria-pressed="false">10</button>
+      </div>
     </div>
   </div>
-  <figcaption class="imm-flow-source">
-    Animations from Luma AI's
-    <a href="https://lumalabs.ai/news/inductive-moment-matching">Inductive Moment Matching</a>
-    post.
+  <figcaption>
+    The dashed curve traces a simple example, <span class="math-inline">(s, 0.4s^2)</span>,
+    starting at time zero. The ideal flow map lands on the curve in one jump.
+    Each orange step uses the velocity at the start of that step.
+    Try increasing the step count at <span class="math-inline">s=1</span> and watch the gap shrink.
   </figcaption>
 </figure>
 
@@ -116,7 +136,8 @@ directly, given the starting state and both times. Another way to write the
 same update is to predict the average velocity over that interval, as in
 [MeanFlow](https://arxiv.org/abs/2505.13447). Now the model can learn
 different directions for the short and long jumps. We still have to teach it
-which directions work.
+which directions work. One approach is
+[Inductive Moment Matching](https://lumalabs.ai/news/inductive-moment-matching).
 
 ## What should we pre-train for?
 

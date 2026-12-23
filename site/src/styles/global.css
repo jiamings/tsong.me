@@ -149,37 +149,6 @@ a:hover {
   margin: 0.45rem 0;
 }
 
-.imm-flow-figure {
-  margin: 2rem 0;
-  max-width: 980px;
-}
-
-.imm-flow-media-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.imm-flow-panel video {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--card-rule);
-  border-radius: 8px;
-  background: var(--paper);
-}
-
-.imm-flow-panel figcaption,
-.imm-flow-source {
-  margin-top: 0.55rem;
-  color: var(--soft);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.imm-flow-source {
-  text-align: center;
-}
-
 .blog-figure {
   margin: 2rem 0;
 }
@@ -192,10 +161,8 @@ a:hover {
   background: var(--paper);
 }
 
-.flow-equation {
-  font: 1.3rem/1.5 Georgia, serif;
-  text-align: center;
-}
+.blog-post .katex { font-size: 1.1em; font-variation-settings: normal; }
+.blog-post .katex-display { max-width: 780px; font-size: 1.18em; overflow-x: auto; }
 
 .poker {
   margin: 0 auto;
@@ -240,9 +207,5 @@ a:hover {
 
   .blog-post-header h1 {
     font-size: 2.25rem;
-  }
-
-  .imm-flow-media-grid {
-    grid-template-columns: 1fr;
   }
 }

@@ -1,4 +1,6 @@
 ---
+import "katex/dist/katex.min.css";
+import "../../styles/flow-comparison.css";
 import Layout from "../../layouts/Layout.astro";
 import Post, { frontmatter } from "../../content/blog/design-the-inference-move.md";
 
@@ -20,3 +22,8 @@ const publishedAt = new Date(frontmatter.pubDate).toLocaleDateString("en-US", {
     <Post />
   </article>
 </Layout>
+
+<script>
+  import { setupFlowComparison } from "../../lib/flowComparison";
+  document.querySelectorAll<HTMLElement>(".flow-demo").forEach(setupFlowComparison);
+</script>
