@@ -1,25 +1,17 @@
 @font-face {
-  font-family: "TT Norms Pro";
+  font-family: "Rill 02";
   font-style: normal;
   font-display: swap;
-  font-weight: 300;
-  src: url("/assets/fonts/tt-norms-pro-thin.otf") format("opentype");
+  font-weight: 380 600;
+  src: url("/assets/fonts/rill-02.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "TT Norms Pro";
+  font-family: "Rill Optical";
   font-style: normal;
   font-display: swap;
-  font-weight: 400;
-  src: url("/assets/fonts/tt-norms-pro-regular.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "TT Norms Pro";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/assets/fonts/tt-norms-pro-medium.otf") format("opentype");
+  font-weight: 380 600;
+  src: url("/assets/fonts/rill-optical.woff2") format("woff2");
 }
 
 :root {
@@ -48,7 +40,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "TT Norms Pro", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Rill 02", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 17px;
   line-height: 1.65;
 }
@@ -108,6 +100,9 @@ a:hover {
 }
 
 .blog-post {
+  font-family: "Rill Optical", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 12;
   padding: 4rem 0;
 }
 
@@ -118,6 +113,7 @@ a:hover {
 }
 
 .blog-post-header h1 {
+  font-variation-settings: "opsz" 27;
   max-width: 780px;
   margin: 0 0 1rem;
   font-size: 3rem;
@@ -134,6 +130,7 @@ a:hover {
 }
 
 .blog-post h2 {
+  font-variation-settings: "opsz" 23.25;
   margin: 3rem 0 0.85rem;
   font-size: 1.55rem;
   font-weight: 600;
