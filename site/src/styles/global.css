@@ -192,6 +192,27 @@ a:hover {
   background: var(--paper);
 }
 
+.flow-equation {
+  font: 1.3rem/1.5 Georgia, serif;
+  text-align: center;
+}
+
+.poker {
+  margin: 0 auto;
+  width: min(100%, 32rem);
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(.85rem, 3.7vw, 1rem);
+}
+.poker caption { padding-bottom: .65rem; font-weight: 600; }
+.poker th, .poker td { padding: .35rem .1rem; border-bottom: 1px solid var(--rule); }
+.poker th { font-weight: 600; }
+.poker th:first-child { text-align: left; }
+.poker td { color: var(--muted); }
+.poker strong { display: block; background: #dcefe7; color: #104e43; font-weight: 600; }
+.poker + figcaption { margin-top: .75rem; }
+
 .blog-figure figcaption {
   margin-top: 0.55rem;
   color: var(--soft);
