@@ -120,3 +120,7 @@
   #work { padding-bottom: .75rem; }
   .project:has(.demo[hidden]) > div:last-child { grid-column: 1; }
 }
+@media (max-width: 370px) {
+  .profile p { font-size: .9375rem; text-wrap: balance; }
+  .profile nav { column-gap: .6rem; font-size: .875rem; }
+}
