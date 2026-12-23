@@ -9,6 +9,10 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.17.1"
+    "astro": "^5.17.1",
+    "katex": "0.19.1",
+    "rehype-raw": "7.0.0",
+    "remark-math": "6.0.0",
+    "unist-util-visit": "5.1.0"
   }
 }

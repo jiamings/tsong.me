@@ -1,206 +1,190 @@
 ---
 title: Inference-Time Scaling for Generative Pre-Training
-description: A short note on the false dichotomy between autoregression and diffusion, why flow maps help, and what this might mean for language models.
+description: What does one more forward pass buy you? A poker hand and a diffusion sampler illustrate why the answer matters before training starts.
 pubDate: 2026-05-31
 tags: ["generative models", "inference-time scaling", "diffusion"]
 ---
 
-A common way to describe modern generative models is to split them into two
-families: autoregressive models for language, and diffusion models for images
-and videos.
+Suppose I ask a language model to pick one of four poker hands at random.
+It says *high house*.
 
-This note is about three points.
+Did the model learn the wrong probabilities? It could have learned the
+distribution of each word perfectly and still given me an invalid hand
+three times out of four.
 
-First, the usual split is a false dichotomy. Autoregressive and diffusion
-methods can coexist in the same generative system. The split makes it sound as
-if we are choosing between two fixed packages, when in practice the pieces can
-be recombined.
+This is a small example of why I like to design the sampler before choosing
+a pre-training objective. I want to know what one forward pass can accomplish
+and what a second pass would buy me.
 
-Second, flow maps point to one way of making fast continuous-domain generators
-better specified. If the sampler needs to make a large jump, the model should be
-given the information needed to learn that jump directly.
+## Where did “high house” come from?
 
-Third, the same inference-capacity question may matter for language models.
-Rather than assuming LLMs must stay in the usual discrete-token, left-to-right
-form, we should ask whether continuous states, refinement steps, or flow-like
-updates can give language models a useful form of inference-time scaling.
+The choices are *high card*, *two pair*, *full house*, and *straight flush*.
+Each hand is equally likely. For simplicity, let each word be one token.
 
-This is a shorter, less technical version of the argument. For the longer
-technical write-up, see
-[Inference-Time Scaling for Generative Pre-Training](https://arxiv.org/abs/2503.07154).
+I'd like to generate both tokens in one forward pass. So I give the model two
+prediction heads. The first learns the distribution of the first word and the
+second learns the distribution of the second word. Both see the same prompt.
 
-## The false dichotomy
-
-The autoregressive/diffusion split is useful historically, but it bundles
-together things that do not have to stay bundled.
-
-Autoregressive models are usually discussed in the context of discrete tokens
-and next-token prediction. Diffusion models are usually discussed in the context
-of continuous signals and denoising objectives. This pairing is so common that
-it can start to look inevitable: language is autoregressive; images and videos
-are diffusion.
-
-I do not think that is the right abstraction. A sharper contrast is between
-discrete tokens learned with cross-entropy and continuous states learned with
-diffusion-style objectives, together with the inference procedures used to
-sample from them.
-
-Some methods spend compute by expanding a sequence. Others spend compute by
-refining an existing state. Many useful systems can do both.
-[Diffusion Forcing](https://arxiv.org/abs/2407.01392), for example, can generate
-a sequence over time while also denoising parts of the sequence.
-[Block Diffusion](https://arxiv.org/abs/2503.09573) generates blocks
-autoregressively but refines tokens inside each block.
-[Diffusion via Autoregressive Models](https://arxiv.org/abs/2505.23660) recasts
-a visual diffusion process into a next-token prediction problem.
-
-These examples are hard to describe cleanly if "autoregressive" and "diffusion"
-are treated as mutually exclusive families. They are easier to understand as
-different ways of organizing inference compute: when to extend the object, when
-to revise the current state, and how much work each step should do. That is
-where the question of inference capacity becomes important.
-
-## Why flow maps help
-
-Suppose a continuous generator is trained with a local view of time. At a current
-time `t`, the model predicts a velocity or denoising direction, and a sampler
-uses that direction to take a step. If the step is small, this is a natural
-setup. The model only needs to know how to move locally.
-
-But fast generation asks for something harder. If we want one-step or few-step
-sampling, the model is no longer being asked for a small local correction. It is
-being asked to make a large jump.
-
-This exposes a simple mismatch in
-[DDIM-style samplers](https://arxiv.org/abs/2010.02502). The sampler may be
-trying to move from a current time `t` to a target time `s`, but the network
-producing the update may only see the current state and current time. It is
-being asked to land at `s` without being told which `s` it is aiming for.
-
-For small steps, the missing target is not too damaging. For large jumps, it is a
-real limitation. The inference map is under-specified: it omits an argument that
-matters.
-
-Adding the target time is the minimal fix. Flow maps give a more general
-language for the same idea. Instead of learning only an infinitesimal vector
-field, a flow-map model learns a two-time map: from this state at time `t`,
-where should the sample go if the target is time `s`?
-
-<figure class="imm-flow-figure">
-  <div class="imm-flow-media-grid">
-    <div class="imm-flow-panel">
-      <video autoplay loop muted playsinline preload="metadata" src="https://static.cdn-luma.com/files/blog/imm/DDTI%20FINAL.mp4"></video>
-      <figcaption>
-        <strong>DDIM-style update.</strong> The sampler wants to jump from a
-        current time to a target time, but the network is not directly
-        conditioned on the target.
-      </figcaption>
-    </div>
-    <div class="imm-flow-panel">
-      <video autoplay loop muted playsinline preload="metadata" src="https://static.cdn-luma.com/files/site/home/IMM%20Exported.mp4"></video>
-      <figcaption>
-        <strong>Target-time-conditioned update.</strong> Exposing the target
-        time gives the model the missing degree of freedom for a finite
-        two-time move.
-      </figcaption>
-    </div>
-  </div>
-  <figcaption class="imm-flow-source">
-    Animations from Luma AI's
-    <a href="https://lumalabs.ai/news/inductive-moment-matching">Inductive Moment Matching</a>
-    post.
-  </figcaption>
-</figure>
-
-This is not just a trick for conditioning on one more scalar. It changes the
-object being learned. A local velocity field is the right object if inference
-will use many tiny steps. A two-time map is a more natural object if inference
-needs a small number of large steps.
-
-That is why [flow maps](https://arxiv.org/abs/2406.07507),
-[shortcut models](https://arxiv.org/abs/2410.12557),
-consistency-style methods, [mean flows](https://arxiv.org/abs/2505.13447), and
-few-step distillation methods feel connected even when their losses and training
-recipes differ. They all move in the same direction: make long-range updates
-belong to the model class, instead of hoping that a model trained for local
-updates will automatically become a good few-step sampler.
-
-## Why consider this for LLMs
-
-The language-modeling version of this issue shows up in a different form.
-
-[Multi-token prediction](https://arxiv.org/abs/2404.19737) is attractive
-because left-to-right decoding is slow. If a model could predict several future
-tokens at once, we might get lower latency and better use of parallel hardware.
-
-But predicting several token marginals is not the same as predicting their joint
-distribution.
-
-Suppose the prompt asks for examples of two-word poker hands. Valid answers
-include "high card," "two pair," "full house," and "straight flush." The first
-word and the second word are correlated. If a sampler predicts the two positions
-independently, each word can look plausible on its own while the pair is invalid.
-You can get something like "high house."
+The first head gives *high* a probability of $1/4$. The second gives *house* a
+probability of $1/4$. Both are exactly right. If I draw independently from the
+two heads, I get *high house* with probability $1/16$.
 
 <figure class="blog-figure">
-  <img
-    src="/assets/blog/mtp-poker-gpt-image.png"
-    alt="A comparison of a joint distribution over valid two-word poker hands and independent sampling heads that can produce invalid combinations such as high house."
-  />
+  <table class="poker">
+    <caption>Probability of each pair under independent sampling</caption>
+    <thead>
+      <tr><th scope="col">First word</th><th scope="col">card</th><th scope="col">pair</th><th scope="col">house</th><th scope="col">flush</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">high</th><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">two</th><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">full</th><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td><td><span class="math-inline">1/16</span></td></tr>
+      <tr><th scope="row">straight</th><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><span class="math-inline">1/16</span></td><td><strong><span class="math-inline">\mathbf{1/16}</span></strong></td></tr>
+    </tbody>
+  </table>
+  <figcaption>Only the four pairs in bold are on the list. Together they get 25% of the probability.</figcaption>
+</figure>
+
+With a second pass, I can do something simple. I train the model to
+predict the second word **given the first**. At inference time, I'd draw
+the first word and feed it back in. If I drew *high*, the probability of
+*card* would go from $1/4$ to $1$.
+
+I could also solve this in one pass by giving the model four outputs, one
+per hand. Try that with a vocabulary of 50,000 tokens and a separate output
+for every possible pair, and I'd need 2.5 billion outputs. Can we keep the
+dependence between positions without enumerating every pair?
+
+This distinction matters for [multi-token prediction](https://arxiv.org/abs/2404.19737).
+Predicting several words at training time can be useful even if I only decode
+one at a time. The failure above comes specifically from sampling the
+predictions independently. [DeepSeek-V3](https://arxiv.org/abs/2412.19437),
+for example, conditions each additional prediction on the preceding token.
+At inference time, its extra modules can draft tokens for the main model
+to verify.
+
+## How far can one DDIM step take you?
+
+When my coauthors and I introduced [DDIM](https://arxiv.org/abs/2010.02502),
+we could vary the number of sampling steps without retraining the diffusion
+model. That lets us ask the question in reverse. If I replace ten small
+steps with one big step, what do I lose?
+
+Imagine pausing a sample halfway along a curved trajectory. From that same
+point, ask the model to take you a little farther along the curve. Then ask
+it to take you all the way to the end.
+
+In a rectified flow, a DDIM-style step uses the velocity at the start of the interval.
+
+$$
+x_s = x_t + (s-t)\,v(x_t,t)
+$$
+
+The sampler knows the target time $s$. The velocity network sees only the
+current state $x_t$ and time $t$. Changing $s$ scales the vector you already
+have. Every destination you can reach in one step lies on the same line.
+
+Even a perfect estimate of the tangent leaves you with this problem. Take
+several steps and you get to recompute the tangent as the path bends. Take
+one step and you need the direction of the chord joining your starting point
+to your destination. Which chord you want depends on where you plan to stop.
+
+<figure class="flow-demo" id="flow-comparison">
+  <div class="flow-plot">
+    <div class="flow-key">
+      <span>ODE path</span>
+      <span>DDIM error <b data-error>0.400</b></span>
+    </div>
+    <svg viewBox="0 0 640 300" role="img" aria-label="A flow map jumps straight to the target on a curved trajectory. A single DDIM-style step follows the starting tangent and misses the target.">
+      <path class="orbit" d="M70 250 Q320 250 570 50"/>
+      <path class="gap" d="M570 50 V250"/>
+      <path class="direct" d="M70 250 L570 50"/>
+      <path class="local" d="M70 250 H570"/>
+      <g class="evaluations"></g>
+      <circle cx="70" cy="250" r="6"/>
+      <text x="70" y="286">Start</text>
+      <g class="target" transform="translate(570 50)">
+        <circle r="8"/>
+        <text x="10" y="-20">Flow map</text>
+      </g>
+      <g class="estimate" transform="translate(570 250)">
+        <rect x="-6" y="-6" width="12" height="12" rx="2"/>
+        <text x="-10" y="36">DDIM</text>
+      </g>
+    </svg>
+    <div class="flow-tools" hidden>
+      <button class="animate" type="button" aria-label="Play comparison">Play</button>
+      <label>Target <span class="math-inline">s</span> <span data-time>1.00</span><input aria-label="Target time s" type="range" min="0.30" max="1" step="0.01" value="1" /></label>
+      <div role="group" aria-label="DDIM steps">
+        <span>DDIM steps</span>
+        <button type="button" aria-pressed="true">1</button>
+        <button type="button" aria-pressed="false">4</button>
+        <button type="button" aria-pressed="false">10</button>
+      </div>
+    </div>
+  </div>
   <figcaption>
-    A two-token poker-hand example. Valid two-word hands are correlated; sampling
-    the two positions independently can mix good marginals into an invalid pair.
+    The dashed curve traces a simple example, <span class="math-inline">(s, 0.4s^2)</span>,
+    starting at time zero. The ideal flow map lands on the curve in one jump.
+    Each orange step uses the velocity at the start of that step.
+    Try increasing the step count at <span class="math-inline">s=1</span> and watch the gap shrink.
   </figcaption>
 </figure>
 
-The issue is the independence assumption in the inference process. Current
-multi-token prediction methods often produce softmax distributions for multiple
-future positions in parallel, and then sample from those positions independently.
-This can be useful as part of a larger decoding system, but by itself it does
-not represent the joint distribution over the tokens being decoded together.
+A [flow map](https://arxiv.org/abs/2406.07507) predicts the destination
+directly, given the starting state and both times. Another way to write the
+same update is to predict the average velocity over that interval, as in
+[MeanFlow](https://arxiv.org/abs/2505.13447). Now the model can learn
+different directions for the short and long jumps. We still have to teach it
+which directions work. One approach is
+[Inductive Moment Matching](https://lumalabs.ai/news/inductive-moment-matching).
 
-Existing systems often work around this limitation with verification,
-self-speculative decoding, rejection, or by falling back to ordinary next-token
-prediction at inference time, as in the
-[DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437). Those
-workarounds can be practical, but they also make the capacity issue visible: the
-inference procedure itself did not directly model the dependency among the
-tokens.
+## What should we pre-train for?
 
-Continuous-domain language models are especially useful for thinking through the
-false dichotomy, but they should be separated from masked, discrete, or hybrid
-diffusion language models. If a language model lives in a continuous state
-space, then ideas from diffusion and flow matching become available in a more
-direct way.
+An extra forward pass does two different jobs here. In poker, it lets
+the model extend a sequence using the word it just sampled. In DDIM, it
+lets the model refine the same sample using a fresh estimate of the velocity.
 
-Recent examples include
-[Continuous Diffusion for Categorical Data](https://arxiv.org/abs/2211.15089),
-[Flow Map Language Models](https://arxiv.org/abs/2602.16813),
-[CoDAR](https://arxiv.org/abs/2603.02547),
-[LangFlow](https://arxiv.org/abs/2604.11748),
-[ELF](https://arxiv.org/abs/2605.10938), and
-[FlowLM](https://arxiv.org/abs/2605.20199). These methods are not the same
-object, but they share a broad inference shape: use a continuous state or
-relaxation before returning to discrete text. They differ in where they place
-the continuous state, how they map back to tokens, and whether they learn
-diffusion, flow matching, or a flow-map-like few-step sampler. One remaining
-challenge is whether these procedures can give a well-defined validation
-perplexity for text, not only useful samples.
+This is why I find the usual split between autoregression and diffusion
+unhelpful. A language model can **extend** a sequence by another block of
+tokens and **refine** the tokens inside that block. [Block Diffusion](https://arxiv.org/abs/2503.09573)
+does both. You can vary the block size and the number of refinement steps
+separately.
+
+Consider a simple experiment. Give a language model a fixed latency
+budget to generate the next 64 tokens. How does quality change as we go from
+many small blocks with little refinement to a few large blocks with several
+rounds of revision? Now double the budget. Where does the model benefit most
+from the extra time?
+
+[Flow Map Language Models](https://arxiv.org/abs/2602.16813) make this
+particularly interesting because they let us study large jumps in a
+continuous representation of text.
+
+There's a wrinkle in evaluating these models on held-out text.
+[LangFlow](https://arxiv.org/abs/2604.11748), for example, derives an upper
+bound on the negative log-likelihood. A change in the reported bound can
+reflect a tighter estimate, a better model, or both. I'd want to know
+which of those improved before comparing perplexities.
+
+The question I keep coming back to is one we can ask before training starts.
+**If the network learned exactly what we asked of it, could the sampler
+generate the distribution we wanted?**
+
+We could train the two prediction heads on another trillion poker hands.
+If we keep sampling the two words independently, even a perfect prediction
+of each word’s distribution gives us *high house* one time in sixteen.
+
+Linqi Zhou and I develop this argument in
+[our paper on inference-time scaling and generative pre-training](https://arxiv.org/abs/2503.07154).
 
 ## Related reading
 
-- [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502)
 - [Diffusion Forcing](https://arxiv.org/abs/2407.01392)
-- [Block Diffusion](https://arxiv.org/abs/2503.09573)
 - [Diffusion via Autoregressive Models](https://arxiv.org/abs/2505.23660)
-- [Flow Map Matching](https://arxiv.org/abs/2406.07507)
 - [One Step Diffusion via Shortcut Models](https://arxiv.org/abs/2410.12557)
-- [Mean Flows for One-Step Generative Modeling](https://arxiv.org/abs/2505.13447)
-- [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737)
 - [Continuous Diffusion for Categorical Data](https://arxiv.org/abs/2211.15089)
-- [Flow Map Language Models](https://arxiv.org/abs/2602.16813)
 - [CoDAR: Continuous Diffusion Language Models are More Powerful Than You Think](https://arxiv.org/abs/2603.02547)
-- [LangFlow](https://arxiv.org/abs/2604.11748)
 - [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938)
 - [FlowLM: Few-Step Language Modeling via Diffusion-to-Flow Adaptation](https://arxiv.org/abs/2605.20199)
 - Sander Dieleman's ["Flow maps"](https://sander.ai/2026/05/06/flow-maps.html),
