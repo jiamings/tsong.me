@@ -7,6 +7,7 @@
   --rule: #d9dcd5;
   --label: #485852;
   --columns: minmax(0, 32fr) minmax(0, 63fr);
+  font-variation-settings: var(--rill-text);
   line-height: 1.52;
   padding-bottom: 2rem;
 }
@@ -31,7 +32,12 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.profile .brand { font-size: 1.65rem; line-height: 1.2; letter-spacing: -.025em; }
+.profile .brand {
+  font-size: 1.65rem;
+  font-variation-settings: var(--rill-title);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
 .profile p { font-size: 1rem; margin-top: .24rem; }
 .profile nav { display: flex; flex-wrap: wrap; gap: .25rem 1.35rem; font-size: 1rem; }
 .profile nav a { color: var(--text); padding: .5rem 0; }
@@ -68,6 +74,7 @@
 .section h3 {
   margin: 0 0 .5rem;
   font-size: 1.4rem;
+  font-variation-settings: var(--rill-heading);
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: -.02em;

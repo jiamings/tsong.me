@@ -1,12 +1,4 @@
 @font-face {
-  font-family: "Rill 02";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 380 600;
-  src: url("/assets/fonts/rill-02.woff2") format("woff2");
-}
-
-@font-face {
   font-family: "Rill Optical";
   font-style: normal;
   font-display: swap;
@@ -15,6 +7,9 @@
 }
 
 :root {
+  --rill-text: "opsz" 12;
+  --rill-heading: "opsz" 23.25;
+  --rill-title: "opsz" 27;
   --bg: #fbfaf7;
   --paper: #ffffff;
   --text: #181817;
@@ -40,7 +35,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Rill 02", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Rill Optical", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 17px;
   line-height: 1.65;
 }
@@ -100,9 +95,8 @@ a:hover {
 }
 
 .blog-post {
-  font-family: "Rill Optical", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: none;
-  font-variation-settings: "opsz" 12;
+  font-variation-settings: var(--rill-text);
   padding: 4rem 0;
 }
 
@@ -113,7 +107,7 @@ a:hover {
 }
 
 .blog-post-header h1 {
-  font-variation-settings: "opsz" 27;
+  font-variation-settings: var(--rill-title);
   max-width: 780px;
   margin: 0 0 1rem;
   font-size: 3rem;
@@ -130,7 +124,7 @@ a:hover {
 }
 
 .blog-post h2 {
-  font-variation-settings: "opsz" 23.25;
+  font-variation-settings: var(--rill-heading);
   margin: 3rem 0 0.85rem;
   font-size: 1.55rem;
   font-weight: 600;
