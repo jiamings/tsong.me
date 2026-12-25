@@ -1,0 +1,63 @@
+/* Scope the sample, including its link colors, to the body of the article. */
+.reading-page {
+  --rr-muted:#626761; --rr-line:#ced6d2; --rr-rail:#edf0f1;
+  --rr-tint:color-mix(in srgb,var(--rr-link) 10%,var(--rr-paper));
+  background:var(--rr-paper); color:var(--rr-ink);
+  font:var(--rr-weight) var(--rr-size)/var(--rr-leading) var(--rr-body);
+  font-variation-settings:"opsz" var(--rr-optical);
+  overflow-wrap:anywhere; font-kerning:normal; color-scheme:light;
+}
+.reading-page[data-theme=dark] {
+  --rr-muted:#b4bbb7; --rr-line:#45504c; --rr-rail:#2d3439; color-scheme:dark;
+}
+.reading-page .column {width:var(--rr-measure);max-width:730px;margin:auto}
+.reading-page .column>* {margin:0 0 1.15em;position:relative}
+.reading-page .column>:last-child {margin-bottom:0}
+.reading-page h2 {
+  font:var(--rr-heavy) clamp(22px,2.4vw,28px)/1.2 var(--rr-title);
+  font-variation-settings:"opsz" 28; letter-spacing:var(--rr-tracking);
+  margin-bottom:.54em!important;
+}
+.reading-page p strong {font-weight:var(--rr-bold)}
+.reading-page p a {
+  color:var(--rr-anchor,var(--rr-link));text-decoration:var(--rr-decoration);
+  text-underline-offset:.19em;
+}
+.reading-page p code {
+  font:400 .875em/1.2 var(--rr-mono);border-radius:4px;padding:.04em .26em;
+  background:var(--rr-token);color:var(--rr-literal,inherit);box-shadow:var(--rr-border,none);
+}
+.reading-page pre {
+  margin:0;overflow:auto;padding:15px 17px;
+  border-radius:6px;background:var(--rr-code-bg);color:var(--rr-code-ink);
+}
+.reading-page pre code {
+  display:block;width:max-content;min-width:100%;
+  font:400 var(--rr-code)/var(--rr-density) var(--rr-mono);font-variant-ligatures:none;
+}
+.reading-page .keyword {color:var(--rr-keyword)}
+.reading-page .function {color:var(--rr-function)}
+.reading-page .comment {color:var(--rr-comment)}
+.reading-page .number {color:var(--rr-number)}
+.reading-page .operator {color:var(--rr-operator)}
+.reading-page .string {color:var(--rr-string)}
+.reading-page math {font-family:"STIX Two Math","Cambria Math",math,serif;font-weight:400}
+.reading-page p math {font-size:var(--rr-math)}
+.reading-page .equation {
+  padding:15px 3px;overflow:auto;text-align:center;border-block:var(--rr-frame);
+  border-left:var(--rr-edge,none);border-right:var(--rr-end,none);background:var(--rr-wash,transparent);
+}
+.reading-page .equation math {font-size:var(--rr-equation);margin:0 auto}
+.reading-page .observations {overflow:auto}
+.reading-page table {
+  border-collapse:collapse;width:100%;font:400 var(--rr-table)/1.5 Inter,sans-serif;
+  font-variant-numeric:var(--rr-digits);border-bottom:1px solid var(--rr-line);
+}
+.reading-page :is(td,th){text-align:left;padding:var(--rr-pad);border:var(--rr-cell,none)}
+.reading-page :is(td,th):last-child{text-align:right;white-space:nowrap}
+.reading-page th {font-weight:600;background:var(--rr-head,transparent);border-bottom:1px solid var(--rr-muted)}
+.reading-page tbody tr+tr td {border-top:var(--rr-cell,var(--rr-row,none))}
+.reading-page tbody tr:nth-child(even){background:var(--rr-stripe,transparent)}
+.reading-page ol {padding-left:1.55em}
+.reading-page li::marker {font-weight:600;color:var(--rr-marker)}
+.reading-page li+li {margin-top:var(--rr-gap)}

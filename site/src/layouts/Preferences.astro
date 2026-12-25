@@ -1,0 +1,38 @@
+---
+import "../styles/global.css";
+import "../styles/reading-room.css";
+
+interface Props {
+  rill?: boolean;
+  description: string;
+}
+const { rill = false, description } = Astro.props;
+const title = rill ? "Rill font comparisons" : "Reading preferences";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title} | Jiaming Song</title>
+    <meta name="description" content={description}/>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  </head>
+  <body>
+    <header class="room-head">
+      <div>
+        <a class="wordmark" href="/blog/learning-my-taste/" title="Back to the article">
+          <svg width="28" height="26" viewBox="0 0 32 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 25Q11 21 2 22V5Q10 4 16 8Q22 4 30 5V22Q21 21 16 25ZM16 8V25M6 10Q10 10 13 12M6 14Q10 14 13 16M19 12Q22 10 26 10M19 16Q22 14 26 14"/></svg>
+          {title}
+        </a>
+        <nav class="segment" aria-label="Study mode">
+          <a id="study" href="/reading-preferences/#compare" aria-current={rill ? undefined : "page"}>Page styles</a>
+          <a id="profile" href="/reading-preferences/#style">My style</a>
+          <a id="font-lab" href="/rill-comparisons/" aria-current={rill ? "page" : undefined}>Rill fonts</a>
+        </nav>
+        <a class="back-post" href="/blog/learning-my-taste/">← Back to post</a>
+      </div>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>

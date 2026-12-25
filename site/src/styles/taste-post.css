@@ -1,0 +1,82 @@
+.taste-post {
+  --ink: #1c1d1b;
+  --prose: #383834;
+  --link: #126960;
+  --tint: #e6f0eb;
+  --rule: #deddd7;
+  font: 380 1rem/1.5 "Rill Optical", system-ui, sans-serif;
+  font-optical-sizing: none;
+  font-variation-settings: var(--rill-text);
+  font-kerning: normal;
+  color: var(--prose);
+  overflow-wrap: anywhere;
+  padding: 3.5rem 0;
+}
+
+/* Keep diagrams and video grids free to use the wider site container. */
+.taste-post > :is(p, ul, ol, h2, h3, blockquote, pre, table, .equation, .invitation, .color-study),
+.taste-post-header {
+  max-width: 730px;
+}
+
+.taste-post-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.taste-post-header .section-label {
+  font-weight: 600;
+}
+
+.taste-post-header h1,
+.taste-post > :is(h2, h3) {
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.2;
+  color: var(--ink);
+  text-wrap: balance;
+  scroll-margin-top: 5rem;
+}
+
+.taste-post-header h1 {
+  margin: 0 0 1rem;
+  font-size: 2.25rem;
+  line-height: 1.08;
+  font-variation-settings: var(--rill-title);
+}
+
+.taste-post > h2 {
+  margin: 2.35rem 0 .65rem;
+  font-size: 1.55rem;
+  font-variation-settings: var(--rill-heading);
+}
+
+.taste-post > h3 {
+  margin: 1.65rem 0 .5rem;
+  font-size: 1.25rem;
+  font-variation-settings: var(--rill-text);
+}
+
+.taste-post p { margin: 0 0 1rem; }
+.taste-post-header p:last-child { margin-bottom: 0; }
+.taste-post :is(ul, ol) { padding-left: 1.4em; }
+.taste-post li + li { margin-top: .45em; }
+.taste-post li::marker { color: #807d75; font-weight: 600; }
+.taste-post strong { font-weight: 600; }
+
+/* Article links only. In particular, do not override filled navigation links. */
+.taste-post :is(p, li, blockquote, figcaption, td) a {
+  color: var(--link);
+  text-decoration: underline dotted;
+  text-underline-offset: .19em;
+}
+
+.taste-post :is(p, li, blockquote, figcaption, td) a:hover {
+  color: var(--accent-dark);
+  text-decoration-style: solid;
+}
+
+@media (max-width: 720px) {
+  .taste-post { padding: 3rem 0; }
+}

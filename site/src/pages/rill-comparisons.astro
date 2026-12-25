@@ -1,0 +1,16 @@
+---
+import Preferences from "../layouts/Preferences.astro";
+import RillReplay from "../components/RillReplay.astro";
+---
+<Preferences rill description="Replay the 48 font comparisons that shaped Rill. Compare your votes with Jiaming Song’s and export your choices.">
+  <section id="font-study">
+    <h1>The 48 choices that shaped Rill</h1>
+    <p>Pick A, B, or Same to see how your vote compares with mine.</p>
+    <RillReplay />
+    <div class="finished">
+      <div>Inside ImageNet</div>
+      <p>A butterfly lands on a flower. Should the label describe the insect, the flower or both?</p>
+      <small>Early Rill prototype &nbsp; <a href="/assets/fonts/type-study/rill/InIm64.woff2" download="Rill-02-InIm64.woff2">Download WOFF2</a> · <a href="/assets/fonts/type-study/inter.txt" download="OFL.txt">License</a></small>
+    </div>
+  </section>
+</Preferences>

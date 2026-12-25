@@ -21,6 +21,7 @@ const {
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body class:list={{ home: Astro.slots.has("header") }}>
     <header class="site-header">

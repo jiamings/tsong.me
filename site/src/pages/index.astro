@@ -1,4 +1,5 @@
 ---
+import { frontmatter as rillPost } from "../content/blog/learning-my-taste.md";
 import Layout from "../layouts/Layout.astro";
 import WorkCarousel from "../components/WorkCarousel.astro";
 import WorkClip from "../components/WorkClip.astro";
@@ -147,12 +148,18 @@ const scholar = "https://scholar.google.com/citations?user=6dP660cAAAAJ&hl=en";
 
   <section class="section" id="writing">
     <h2 class="section-label">Writing</h2>
-    <article>
-      <h3><a href="/blog/inference-time-scaling/">Inference-Time Scaling for Generative Pre-Training</a></h3>
-      <p>
-        A short note on the false dichotomy between autoregression and diffusion,
-        why flow maps help, and what this might mean for language models.
-      </p>
-    </article>
+    <div style="display: grid; gap: 1.5rem">
+      <article>
+        <h3><a href="/blog/learning-my-taste/">{rillPost.title}</a></h3>
+        <p>An AI coding agent redrew Inter. I voted on the results. Try the same idea on X, LinkedIn, or Substack.</p>
+      </article>
+      <article>
+        <h3><a href="/blog/inference-time-scaling/">Inference-Time Scaling for Generative Pre-Training</a></h3>
+        <p>
+          A short note on the false dichotomy between autoregression and diffusion,
+          why flow maps help, and what this might mean for language models.
+        </p>
+      </article>
+    </div>
   </section>
 </Layout>

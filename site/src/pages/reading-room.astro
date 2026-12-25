@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Reading preferences and Rill font comparisons | Jiaming Song</title>
+    <script is:inline>
+      // Previous links used the fragment to select a study and an optional round.
+      const { hash, search } = location;
+      const path = /^#rill(?:-\d+)?$/.test(hash) ? "/rill-comparisons/" : "/reading-preferences/";
+      location.replace(path + search + (hash === "#rill" ? "" : hash));
+    </script>
+  </head>
+  <body>
+    <a href="/rill-comparisons/">Rill font comparisons</a> ·
+    <a href="/reading-preferences/">Reading preferences</a>
+  </body>
+</html>

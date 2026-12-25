@@ -1,0 +1,992 @@
+{
+  "fonts": {
+    "inter": "inter-normal.woff2",
+    "InIm64": "rill/InIm64.woff2",
+    "draw10000": "rill/draw10000.woff2",
+    "draw00000": "rill/draw00000.woff2",
+    "draw01000": "rill/draw01000.woff2",
+    "draw01100": "rill/draw01100.woff2",
+    "draw01010": "rill/draw01010.woff2",
+    "draw01001": "rill/draw01001.woff2",
+    "draw02001": "rill/draw02001.woff2",
+    "draw01201": "rill/draw01201.woff2",
+    "draw01021": "rill/draw01021.woff2",
+    "draw01002": "rill/draw01002.woff2",
+    "draw11002": "rill/draw11002.woff2",
+    "draw02002": "rill/draw02002.woff2",
+    "draw01102": "rill/draw01102.woff2",
+    "draw01012": "rill/draw01012.woff2",
+    "v10000": "rill/v10000.woff2",
+    "v00000": "rill/v00000.woff2",
+    "v11000": "rill/v11000.woff2",
+    "v11100": "rill/v11100.woff2",
+    "v11110": "rill/v11110.woff2",
+    "v11101": "rill/v11101.woff2",
+    "v01100": "rill/v01100.woff2",
+    "v10100": "rill/v10100.woff2",
+    "Im64": "rill/Im64.woff2",
+    "In64": "rill/In64.woff2"
+  },
+  "rounds": [
+    {
+      "id": 1,
+      "stage": 0,
+      "feature": "Lowercase a",
+      "mode": "detail",
+      "word": "atlas",
+      "text": "An atlas can make a small island look as large as a country. A scale bar in the margin tells you how far apart the towns really are.",
+      "a": {
+        "font": "draw10000",
+        "label": "One storey",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw00000",
+        "label": "Two storeys",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 2,
+      "stage": 0,
+      "feature": "Distinct stems",
+      "mode": "detail",
+      "word": "Illinois",
+      "text": "In Illinois, a list of 11 small towns fills a line in the index. I follow the rail line until it joins the river.",
+      "a": {
+        "font": "draw00000",
+        "label": "Straight",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01000",
+        "label": "Footed",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 3,
+      "stage": 0,
+      "feature": "Openings",
+      "mode": "detail",
+      "word": "access",
+      "text": "A cache keeps recent results close to the processor. A second request can reuse the same answer and save several expensive steps.",
+      "a": {
+        "font": "draw01100",
+        "label": "Open",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 4,
+      "stage": 0,
+      "feature": "Bowl curves",
+      "mode": "detail",
+      "word": "body",
+      "text": "The body of a book opens on the odd page. A broad border leaves room for a pencil note or a quick diagram.",
+      "a": {
+        "font": "draw01010",
+        "label": "Full",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01000",
+        "label": "Round",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 5,
+      "stage": 0,
+      "feature": "Stroke endings",
+      "mode": "detail",
+      "word": "forty",
+      "text": "The first train arrives forty minutes early. By the time the third train arrives, every seat on the platform is taken.",
+      "a": {
+        "font": "draw01001",
+        "label": "Beveled",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01000",
+        "label": "Level",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 6,
+      "stage": 0,
+      "feature": "Distinct stems",
+      "mode": "detail",
+      "word": "little",
+      "text": "I left a little light on in the hall. By 11 it lit a thin line under the door, just enough to find the handle.",
+      "a": {
+        "font": "draw01001",
+        "label": "Footed",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw02001",
+        "label": "Swept",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "Same"
+    },
+    {
+      "id": 7,
+      "stage": 0,
+      "feature": "Openings",
+      "mode": "detail",
+      "word": "scene",
+      "text": "As the scene changes, the lens collects less light. The sensor needs a longer exposure to see the edges of each object.",
+      "a": {
+        "font": "draw01201",
+        "label": "Wide open",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01001",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 8,
+      "stage": 0,
+      "feature": "Bowl curves",
+      "mode": "detail",
+      "word": "loop",
+      "text": "A feedback loop compares a desired position with the one observed. A delayed response can push the robot past its goal.",
+      "a": {
+        "font": "draw01001",
+        "label": "Round",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01021",
+        "label": "Squared",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 9,
+      "stage": 0,
+      "feature": "Stroke endings",
+      "mode": "detail",
+      "word": "retry",
+      "text": "If a request fails, the client can retry after a short delay. A little randomness keeps every client from trying again at once.",
+      "a": {
+        "font": "draw01002",
+        "label": "Chiseled",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01001",
+        "label": "Beveled",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 10,
+      "stage": 0,
+      "feature": "Lowercase a",
+      "mode": "detail",
+      "word": "camera",
+      "text": "A camera records an average over a short interval. A fast car draws a streak, while a parked car stays sharp.",
+      "a": {
+        "font": "draw01002",
+        "label": "Two storeys",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw11002",
+        "label": "One storey",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 11,
+      "stage": 0,
+      "feature": "Distinct stems",
+      "mode": "detail",
+      "word": "initial",
+      "text": "In the initial trial, I labeled each file with a single letter. It took one misplaced digit to mix up line 1 and line 11.",
+      "a": {
+        "font": "draw02002",
+        "label": "Swept",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "Footed",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "Same"
+    },
+    {
+      "id": 12,
+      "stage": 0,
+      "feature": "Stroke endings",
+      "mode": "detail",
+      "word": "type",
+      "text": "Try reading the first few lines of a story. Your eye returns to the start of each line before you finish the final word.",
+      "a": {
+        "font": "draw01001",
+        "label": "Beveled",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "Chiseled",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 13,
+      "stage": 0,
+      "feature": "Openings",
+      "mode": "detail",
+      "word": "success",
+      "text": "The success rate rises across the first six tests. A closer look reveals a second effect. The easiest cases appear twice.",
+      "a": {
+        "font": "draw01002",
+        "label": "Original",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01102",
+        "label": "Open",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "Same"
+    },
+    {
+      "id": 14,
+      "stage": 0,
+      "feature": "Bowl curves",
+      "mode": "detail",
+      "word": "proof",
+      "text": "A good proof often begins with a small problem. Draw one box, add a second box, and look for a property both share.",
+      "a": {
+        "font": "draw01012",
+        "label": "Full",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "Round",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 15,
+      "stage": 0,
+      "feature": "Lowercase a",
+      "mode": "detail",
+      "word": "data",
+      "text": "A table of raw data can hide a familiar shape. Draw each pair as a point and a narrow arc appears across the page.",
+      "a": {
+        "font": "draw01002",
+        "label": "Two storeys",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw11002",
+        "label": "One storey",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 16,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "A clock on the wall tells you when a request arrived. A second clock on a different machine records when it finished. If the clocks drift apart by a few milliseconds, a fast reply can appear to arrive before the question.",
+      "a": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "Same"
+    },
+    {
+      "id": 17,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "I draw a line through the points and predict the next observation. The line looks convincing until I move one point on the far right. A single distant example has changed the slope for everyone else.",
+      "a": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "Same"
+    },
+    {
+      "id": 18,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "A library keeps two copies of a popular book. One sits on the shelf and the other travels between branches. If I check the catalog just after a return, it can tell me a copy is available long before I can pick it up.",
+      "a": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 19,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "Imagine a wheel with a white dot painted on its edge. In the first frame the dot is at the top. In the next it has moved a little to the left. Did the wheel turn slowly backward or almost a full turn forward?",
+      "a": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 20,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "If I double the length of a square table, I can seat twice as many people along each side. The table now covers four times as much floor space. A small change in the plan can quickly fill a room.",
+      "a": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 21,
+      "stage": 1,
+      "feature": "Rill vs. Inter",
+      "mode": "body",
+      "word": "",
+      "text": "On a clear day, a pilot can follow the river all the way to the coast. In fog, the same route becomes a list of headings and distances. A useful map depends on what the person reading it can already see.",
+      "a": {
+        "font": "draw00000",
+        "label": "Inter",
+        "opsz": 14
+      },
+      "b": {
+        "font": "draw01002",
+        "label": "First cut",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 22,
+      "stage": 2,
+      "feature": "Spacing · ff",
+      "mode": "detail",
+      "word": "coffee",
+      "text": "The coffee was still warm when the train pulled in. I took the lid off and watched the steam drift across the window.",
+      "a": {
+        "font": "v10000",
+        "label": "+0.50px",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v00000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 23,
+      "stage": 2,
+      "feature": "Spacing · ft",
+      "mode": "detail",
+      "word": "after",
+      "text": "A few minutes after sunset, the light shifts from gold to blue. The rooftops keep a little of the warmth.",
+      "a": {
+        "font": "v11000",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v10000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 24,
+      "stage": 2,
+      "feature": "Spacing · tf",
+      "mode": "detail",
+      "word": "outfit",
+      "text": "I packed one light outfit for the walk and another for the evening. Both fit in the top of a small bag.",
+      "a": {
+        "font": "v11100",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 25,
+      "stage": 2,
+      "feature": "Ligature · fi",
+      "mode": "detail",
+      "word": "finish",
+      "text": "Before you finish the chapter, try the first problem again. This time, draw a figure before you begin to calculate.",
+      "a": {
+        "font": "v11100",
+        "label": "Separate",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11110",
+        "label": "Joined",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 26,
+      "stage": 2,
+      "feature": "Ligature · fl",
+      "mode": "detail",
+      "word": "flow",
+      "text": "Follow the flow of water from the hill to the river. Notice where the slope flattens and the current begins to slow.",
+      "a": {
+        "font": "v11100",
+        "label": "Separate",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11101",
+        "label": "Joined",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 27,
+      "stage": 2,
+      "feature": "Optical size",
+      "mode": "title",
+      "word": "A different kind of proof",
+      "text": "A diagram can explain why two quantities agree. Try drawing the same square twice and dividing it in two different ways.",
+      "a": {
+        "font": "v11100",
+        "label": "Text, size 14",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Display, size 28",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 28,
+      "stage": 2,
+      "feature": "Spacing · ff",
+      "mode": "detail",
+      "word": "different",
+      "text": "Two readers can find different rhythms in the same sentence. A difference of half a beat changes where the emphasis falls.",
+      "a": {
+        "font": "v01100",
+        "label": "Original",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "+0.50px",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 29,
+      "stage": 2,
+      "feature": "Spacing · ft",
+      "mode": "detail",
+      "word": "draft",
+      "text": "I left the first draft on the kitchen table. By morning the opening line felt too long, so I cut it in half.",
+      "a": {
+        "font": "v10100",
+        "label": "Original",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 30,
+      "stage": 2,
+      "feature": "Spacing · tf",
+      "mode": "detail",
+      "word": "platform",
+      "text": "From the platform, the tracks seemed to meet at the bend. A bell rang twice before the next train arrived.",
+      "a": {
+        "font": "v11100",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 31,
+      "stage": 2,
+      "feature": "Ligature · fi",
+      "mode": "detail",
+      "word": "field",
+      "text": "At the far end of the field, the first row of trees hid a narrow lane. We followed it down to the water.",
+      "a": {
+        "font": "v11110",
+        "label": "Joined",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Separate",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 32,
+      "stage": 2,
+      "feature": "Ligature · fl",
+      "mode": "detail",
+      "word": "flight",
+      "text": "A short flight across the valley gave us a clear view of the floodplain. The river curved around the town twice.",
+      "a": {
+        "font": "v11100",
+        "label": "Separate",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11101",
+        "label": "Joined",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 33,
+      "stage": 2,
+      "feature": "Optical size",
+      "mode": "title",
+      "word": "The shape of a signal",
+      "text": "A microphone turns a change in air pressure into a number. Put those numbers side by side and a pattern begins to appear.",
+      "a": {
+        "font": "v11100",
+        "label": "Text, size 14",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Display, size 28",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 34,
+      "stage": 2,
+      "feature": "Spacing · ff",
+      "mode": "detail",
+      "word": "cliffs",
+      "text": "At low tide the path below the cliffs opens again. We set off early enough to reach the next bay before lunch.",
+      "a": {
+        "font": "v01100",
+        "label": "Original",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "+0.50px",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 35,
+      "stage": 2,
+      "feature": "Spacing · ft",
+      "mode": "detail",
+      "word": "softly",
+      "text": "The door closed softly behind her. For a moment, only the sound of a pencil moving from left to right filled the room.",
+      "a": {
+        "font": "v11100",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v10100",
+        "label": "Original",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 36,
+      "stage": 2,
+      "feature": "Spacing · tf",
+      "mode": "detail",
+      "word": "artful",
+      "text": "An artful edit can save a page of explanation. A single drawing showed exactly where the two paths crossed.",
+      "a": {
+        "font": "v11000",
+        "label": "Original",
+        "opsz": 14
+      },
+      "b": {
+        "font": "v11100",
+        "label": "+0.375px",
+        "opsz": 14
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 37,
+      "stage": 3,
+      "feature": "Rill vs. Inter",
+      "mode": "title",
+      "word": "Light on the platform",
+      "text": "After the first train left, I carried my coffee across the platform. The windows reflected a still strip of sky above the hills.",
+      "a": {
+        "font": "inter",
+        "label": "Inter",
+        "opsz": 28
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Rill 02",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 38,
+      "stage": 3,
+      "feature": "Rill vs. Inter",
+      "mode": "title",
+      "word": "A first draft",
+      "text": "The staff left a stack of drafts on the platform. I flipped through the first few pages until I found the map of Illinois.",
+      "a": {
+        "font": "v11100",
+        "label": "Rill 02",
+        "opsz": 28
+      },
+      "b": {
+        "font": "inter",
+        "label": "Inter",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 39,
+      "stage": 3,
+      "feature": "Rill vs. Inter",
+      "mode": "title",
+      "word": "When a pattern shifts",
+      "text": "At first, the flow of people across the platform looked random. After a few minutes, a different rhythm emerged near each exit.",
+      "a": {
+        "font": "v11100",
+        "label": "Rill 02",
+        "opsz": 28
+      },
+      "b": {
+        "font": "inter",
+        "label": "Inter",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 40,
+      "stage": 3,
+      "feature": "Rill vs. Inter",
+      "mode": "title",
+      "word": "The cost of a small change",
+      "text": "We tried a different outfit for the final scene. A softer collar caught the light, and the reflection in the mirror disappeared.",
+      "a": {
+        "font": "v11100",
+        "label": "Rill 02",
+        "opsz": 28
+      },
+      "b": {
+        "font": "inter",
+        "label": "Inter",
+        "opsz": 28
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 41,
+      "stage": 4,
+      "feature": "Heading · Im",
+      "mode": "heading",
+      "word": "Design Implications",
+      "text": "When the text grows, the caption needs enough room to stay beside its figure.",
+      "a": {
+        "font": "Im64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 42,
+      "stage": 4,
+      "feature": "Heading · In",
+      "mode": "heading",
+      "word": "Inject a little noise",
+      "text": "A quiet recording can make a tiny change in volume easier to hear.",
+      "a": {
+        "font": "In64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "A"
+    },
+    {
+      "id": 43,
+      "stage": 4,
+      "feature": "Heading · In",
+      "mode": "heading",
+      "word": "Before the Interview",
+      "text": "I keep a spare pencil and a blank sheet of paper beside the microphone.",
+      "a": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "b": {
+        "font": "In64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 44,
+      "stage": 4,
+      "feature": "Heading · In",
+      "mode": "heading",
+      "word": "Inspect the first draft",
+      "text": "Read the opening paragraph aloud. Where do you run out of breath?",
+      "a": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "sameFont": true,
+      "pick": "Same"
+    },
+    {
+      "id": 45,
+      "stage": 4,
+      "feature": "Heading · Im",
+      "mode": "heading",
+      "word": "Two Implementations",
+      "text": "Both versions draw the same curve. Only one lets you move the endpoints.",
+      "a": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "b": {
+        "font": "Im64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 46,
+      "stage": 4,
+      "feature": "Heading · Im",
+      "mode": "heading",
+      "word": "Implications for readers",
+      "text": "A longer line can save space on the page and make the next line harder to find.",
+      "a": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "sameFont": true,
+      "pick": "Same"
+    },
+    {
+      "id": 47,
+      "stage": 4,
+      "feature": "Heading · In",
+      "mode": "heading",
+      "word": "One Small Insight",
+      "text": "Move the first tick on the scale and the pattern becomes easier to see.",
+      "a": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "b": {
+        "font": "In64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "B"
+    },
+    {
+      "id": 48,
+      "stage": 4,
+      "feature": "Heading · Im",
+      "mode": "heading",
+      "word": "Implications for print",
+      "text": "The same letter can look a little heavier when the paper absorbs more ink.",
+      "a": {
+        "font": "Im64",
+        "label": "+0.675px",
+        "opsz": 0
+      },
+      "b": {
+        "font": "v11100",
+        "label": "Original",
+        "opsz": 0
+      },
+      "sameFont": false,
+      "pick": "A"
+    }
+  ]
+}

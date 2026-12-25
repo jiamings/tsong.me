@@ -1,0 +1,172 @@
+---
+import "../../styles/taste-post.css";
+import Layout from "../../layouts/Layout.astro";
+import RillComparison from "../../components/RillComparison.astro";
+import ReaderPreview from "../../components/ReaderPreview.astro";
+import ReadingComparison from "../../components/ReadingComparison.astro";
+import Post, { frontmatter } from "../../content/blog/learning-my-taste.md";
+
+const publishedAt = new Date(frontmatter.pubDate).toLocaleDateString("en-US", {
+  dateStyle: "long", timeZone: "UTC"
+});
+const shareImage = new URL("/assets/rill-illinois.png", Astro.site).href;
+const imageAlt = "Illinois in Inter and Rill Optical. Rill adds bars to the capital I, short feet to the lowercase l’s and space between them.";
+---
+<Layout title={frontmatter.title+" | Jiaming Song"} description={frontmatter.description}>
+  <Fragment slot="head">
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={frontmatter.title} />
+    <meta property="og:description" content={frontmatter.description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={frontmatter.title} />
+    <meta name="twitter:description" content={frontmatter.description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+  </Fragment>
+  <article class="taste-post">
+    <header class="taste-post-header">
+      <p class="section-label">Writing · {publishedAt}</p>
+      <h1>{frontmatter.title}</h1>
+    </header>
+    <p>
+      In <a href="https://shaunwallace.org/files/Readability__TOCHI.pdf#page=26">a study of 352 readers</a>,
+      <strong>every one of the 16 fonts was somebody’s favorite.</strong> No font topped 15%.
+    </p>
+    <aside class="taste-note">
+      <a href="https://mytype.fyi/about">MyType</a> predicts your favorite AI-generated faces.
+      One person’s top matches were mostly East or Southeast Asian. Another’s were mostly European.
+    </aside>
+    <p>An AI coding agent redrew my favorite, Inter. I voted A, B, or Same. You’re reading the result.</p>
+    <div id="illinois" class="type-proof" role="img" aria-label={imageAlt}>
+      <div>Inter<span>Illinois</span></div>
+      <div>Rill Optical<span>Illinois</span></div>
+    </div>
+    <a class="demo-link" href="#reading-study">Restyle a post in six votes <span aria-hidden="true">↓</span></a>
+    <p>
+      In Inter, <a href="/rill-comparisons/#rill-2">Illinois</a> starts with three nearly identical strokes.
+      I liked bars on the capital I and a foot on the lowercase l.
+      <a href="/rill-comparisons/#rill-6">Short or long?</a> I voted Same.
+    </p>
+    <p>
+      The agent redrew the letters in Python. We used my first 15 votes to fit a Bradley–Terry model
+      for each of five features, then combined the winners into Rill.
+    </p>
+    <p>
+      After another round on spacing and ligatures, we hid the names. I picked the Rill prototype over Inter on
+      <a href="/rill-comparisons/#rill-37">all four new passages</a>.
+      <a href="/rill-comparisons/">Replay the 48 comparisons</a>.
+    </p>
+    <h2 id="rill-optical">This subheading took twelve votes</h2>
+    <p>
+      I picked Rill Display <strong>six times out of six</strong> for titles and <strong>zero out of six</strong>
+      for paragraphs. The agent blended it with Rill Arc, my favorite for body text.
+      I compared five settings in pairs. This subheading landed three quarters of the way from Arc to Display.
+    </p>
+    <RillComparison />
+    <h2>Why stop at the font?</h2>
+    <p>
+      The font sets the space between the two l’s in Illinois.
+      The stylesheet sets the space between lines on X.
+    </p>
+    <p>A coding agent can edit both. <strong>I still vote A, B, or Same.</strong></p>
+    <p class="demo-intro">
+      Pick a platform. Your first three votes restyle the paragraphs below.
+    </p>
+    <ReadingComparison />
+    <Post />
+    <ReaderPreview />
+  </article>
+</Layout>
+
+<style>
+  @font-face {
+    font-family: "Inter proof";
+    src: url("/assets/fonts/type-study/inter-normal.woff2") format("woff2");
+    font-weight: 380;
+    font-display: swap;
+  }
+  .taste-note {
+    margin: 0 auto 1rem;
+    max-width: 730px;
+    padding-left: 1rem;
+    border-left: 2px solid var(--rule);
+    font-size: .875rem;
+    color: var(--soft);
+    text-wrap: pretty;
+  }
+  .taste-note a { color: var(--link); text-decoration: underline dotted; text-underline-offset: .19em }
+  @media (min-width: 78rem) {
+    article { position: relative }
+    .taste-note {
+      position: absolute;
+      left: calc(50% + 365px + 2rem);
+      width: 12.75rem;
+      margin-top: -4rem;
+    }
+  }
+  .type-proof {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 730px;
+    margin: 1.65rem auto;
+    padding-block: 1.25rem 1.5rem;
+    border-block: 1px solid var(--rule);
+    text-align: center;
+    font-size: .88rem;
+    font-weight: 500;
+    color: var(--soft);
+  }
+  .type-proof > div + div {border-left: 1px solid var(--rule); color: var(--link)}
+  .type-proof span {
+    display: block;
+    margin-top: .4rem;
+    font: 380 clamp(2.1rem, 10.5vw, 5.25rem)/1.05 "Inter proof", sans-serif;
+    font-variation-settings: "opsz" 14;
+    font-optical-sizing: none;
+    color: var(--ink);
+  }
+  .type-proof > div + div span {
+    font-family: "Rill Optical", sans-serif;
+    font-variation-settings: var(--rill-text);
+    color: var(--link);
+  }
+  .demo-link, .demo-intro { display: none }
+  article:has(#reading-study:not([hidden])) :is(.demo-link, .demo-intro) { display: block }
+  .demo-link {
+    width: fit-content;
+    margin: -.3rem auto 1.4rem;
+    padding: .66rem 1rem;
+    border-radius: 6px;
+    background: var(--link);
+    color: var(--paper);
+    font-size: .96rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .demo-link:hover { background: #105950; color: var(--paper); text-decoration: none }
+  .demo-link:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+  article > :global(:is(header, p, h2, h3, footer)) {max-width: 730px; margin-inline: auto}
+  article :global(p) {text-wrap: pretty}
+  article :global(#reading-study ~ p) {
+    font-family: var(--reader-face, inherit);
+    font-size: var(--reader-size, inherit);
+    font-weight: var(--reader-weight, inherit);
+    line-height: var(--reader-leading, inherit);
+    font-variation-settings: var(--reader-axes, inherit);
+  }
+  .taste-post-header {margin-bottom: 1.4rem; padding-bottom: 0; border: 0}
+  @media (max-width: 22rem) {
+    .taste-post-header h1 { font-size: 1.875rem }
+  }
+  @media (max-width: 30rem) and (max-height: 45rem) {
+    .taste-post { padding-top: 1.4rem }
+    .taste-post-header { margin-bottom: 1rem }
+    .type-proof { margin: 1rem auto 1.15rem; padding-block: .8rem 1rem }
+  }
+</style>

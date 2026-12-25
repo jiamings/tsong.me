@@ -1,0 +1,141 @@
+:root{--paper:#fbfaf7;--body-ink:#1b201e;--muted:#626861;--rule:#deded5;--green:#0b5354;--soft:#e3eeea;--gold:#99530d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);margin:0;color:var(--body-ink);font:400 16px/1.5 "Rill Optical",sans-serif;font-optical-sizing:none}
+h1,h2,h3,p,pre,ul{margin:0}
+.line,nav{display:flex;align-items:center;gap:10px}
+.line{justify-content:space-between}
+button,select,input{font:500 14px/1.32 "Rill Optical",sans-serif;background:white;border:1px solid #c8d4cf;color:var(--green);border-radius:7px;padding:9px 14px;cursor:pointer}
+button{white-space:nowrap}
+select{min-width:0;max-width:50%;text-overflow:ellipsis}
+button:hover:enabled,select:hover{background:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #14857c;outline-offset:2px}
+.solid,#hold[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.solid:hover:enabled{background:#176e6a}
+.bare{padding-inline:0;border:0;background:none}
+.bare:hover:enabled{background:none;text-decoration:underline}
+#top{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--rule);z-index:10}
+.bar,.shell{width:min(100% - 56px,1020px);margin:auto}
+.bar{min-height:70px}
+.bar strong{font-size:21px;font-weight:600;letter-spacing:-.035em}
+nav{margin-left:auto;gap:1px;padding:3px;border-radius:9px;background:#edece6}
+nav button{padding:7px 14px;border:0;background:none}
+nav [aria-pressed=true]{background:white;box-shadow:0 1px 4px #19332c20}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(28px,5vw,68px);align-items:start}
+aside{position:sticky;top:71px;border-right:1px solid var(--rule);max-height:calc(100vh - 72px);overflow:auto;padding:30px 20px 32px 0;scrollbar-width:thin}
+aside h2,dialog h2{font-size:18px;font-weight:600}
+#amount{font-size:13px;color:var(--muted)}
+#rail{margin-top:14px}
+#rail details,#options details{border-top:1px solid var(--rule);padding-bottom:4px}
+summary{cursor:pointer;color:var(--green);font-weight:500}
+#rail summary,#options summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--body-ink);padding:10px 2px}
+summary::-webkit-details-marker{display:none}
+#rail summary::after,#options summary::after{content:'+';color:var(--muted)}
+#rail details[open] summary::after,#options details[open] summary::after{content:'−'}
+#rail button,#options button{display:flex;width:100%;border:0;background:none;align-items:center;justify-content:space-between;padding:8px 10px;color:#525a54;font-size:14px;text-align:left;font-weight:400}
+#rail button:hover,#options button:hover{background:#f1f0ea}
+#rail button[aria-current=true],#options button[aria-current=true]{background:var(--soft);color:var(--green);font-weight:500}
+#rail small,#options small{color:var(--green);font-variant-numeric:tabular-nums}
+main{min-width:0;margin-top:33px;padding-bottom:24px}
+.eyebrow{font-size:12px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.09em}
+.choose button{font-size:13px;padding-block:1px}
+.title{margin:8px 0 18px}
+.title h1,#results h1{font-size:27px;line-height:1.16;letter-spacing:-.02em;font-weight:550}
+#hold{font-size:13px;padding:8px 12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pagebar{margin:-8px 0 14px;color:var(--muted);font-size:13px}
+.pagebar button{font-size:13px}
+.sample{display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;padding:20px 0;border-top:1px solid var(--rule);align-items:start}
+.badge{background:var(--soft);border-radius:5px;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--green);height:28px;margin-top:6px}
+#proofs.holding .sample:first-child .badge{background:var(--green);color:white}
+#proofs{border-bottom:1px solid var(--rule)}
+.ballot{padding:18px 0 14px}
+.ballot .line:first-child{gap:20px}
+.ballot .decisions button{min-width:90px;padding-block:11px}
+.footnote,#status,footer,footer button,#summary,#source{color:var(--muted);font-size:13px}
+#status{min-height:20px;margin-top:8px;color:var(--green)}
+footer{border-top:1px solid var(--rule);margin-top:12px;padding:8px 0}
+#story,#pageproof{border:1px solid var(--rule);padding:clamp(16px,3vw,36px);border-radius:10px}
+#pageproof{margin-bottom:12px}
+#pageproof .eyebrow{display:block;margin-bottom:8px}
+.actions{margin-block:22px;flex-wrap:wrap}
+#results h1{margin:9px 0}
+#results h2{margin:24px 0 6px;font-size:19px;font-weight:500}
+#results details{border-top:1px solid var(--rule);font-size:14px;padding:12px 0}
+#history table,#list table{width:100%;text-align:left;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#results td,#results th{border-bottom:1px solid var(--rule);padding:7px 4px}
+#results th{font-weight:500;color:var(--muted)}
+#results td:last-child,#results th:last-child{text-align:right}
+#list button{padding:3px 5px;text-align:left;white-space:normal}
+#list summary{display:flex;justify-content:space-between}
+#list small{color:var(--muted)}
+dialog{width:min(440px,94%);max-height:85dvh;padding:20px 22px;color:var(--body-ink);border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+dialog::backdrop{background:#12201d66}
+#search{cursor:text;width:100%;margin:10px 0 18px}
+dialog pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;height:35vh;margin:12px 0}
+@media(max-width:900px){
+ .shell{display:block;width:min(100% - 32px,656px)}
+ aside{display:none}
+ .bar{width:min(100% - 30px,740px)}
+ main{margin-top:23px}
+}
+@media(max-width:620px){
+ .bar{min-height:60px;gap:6px}
+ .bar strong{font-size:17px}
+ .bar button{font-size:13px;padding:7px 9px}
+ #export span,.keys{display:none}
+ .title{margin:7px 0 13px}
+ .title h1,#results h1{font-size:22px}
+ .sample{grid-template-columns:24px minmax(0,1fr);gap:10px;padding:16px 0}
+ .badge{height:24px;font-size:13px;margin-top:3px}
+ .sample .sheet{padding:3px 0}
+ .ballot,.ballot .line,.ballot .line:first-child{gap:6px}
+ .ballot button,.actions button{font-size:13px;padding:9px}
+ .ballot .bare{padding-inline:0}
+ .ballot .decisions button{min-width:0}
+ #hold{padding:7px 9px}
+ .sheet pre{padding:12px 10px}
+ .footnote,#status,footer,footer button{font-size:12px}
+ #results td,#results th{font-size:13px;padding:7px 2px}
+ #story{padding:14px}
+ .pagebar{margin-top:1px;flex-wrap:wrap}
+ .actions{gap:5px}
+}
+@media(max-width:435px){
+ .bar{width:calc(100% - 22px);gap:4px}
+ .bar strong{font-size:15px;line-height:1.05}
+ .bar button{padding:7px 6px;font-size:12px}
+ .ballot button,.actions button{font-size:12px;padding:8px}
+ #hold{font-size:12px}
+ .title h1{font-size:20px}
+ select{padding:8px;font-size:13px}
+}
+@media(max-width:360px){
+ .bar strong{font-size:14px}
+ .bar button,.ballot button,.actions button{font-size:11px;padding:8px 5px}
+ .title h1{font-size:18px}
+}
+.small{font-size:13px;color:var(--muted);margin:12px 0}
+body[data-view=page] #toolbar{background:var(--paper);position:sticky;z-index:5;top:70px;padding:12px 0 1px;border-bottom:1px solid var(--rule);margin-bottom:15px}
+@media(max-width:620px){body[data-view=page] #toolbar{top:59px}}
+#precision{display:flex;align-items:center;gap:10px;min-width:120px;width:44%;font-size:14px;color:var(--green);font-weight:500}
+#opsz{flex:auto;min-width:0;accent-color:var(--green);padding:0}
+#opticalValue{text-align:right;min-width:37px;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.sheet pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+.post-link { color:var(--green); text-underline-offset:3px; }
+.intro { color:var(--muted);font-size:14px;margin:-4px 0 16px }
+#results h2 { margin-top:22px }
+#notices a {color:var(--green)}
+#notices li { margin:8px 0 }
+footer { flex-wrap:wrap }
+@media(max-width:540px){
+ .bar strong { max-width:70px;line-height:1.05 }
+ .bar button { font-size:12px;padding-inline:7px }
+ footer {gap:8px}
+}
+@media(max-width:380px){
+ .bar button { font-size:11px;padding-inline:5px }
+ .bar strong {max-width:63px}
+}

@@ -1,0 +1,102 @@
+---
+import "../styles/reading-comparison.css";
+
+const icons = {
+  reply: "M21 11a8.8 8.8 0 0 1-9 8.5 11 11 0 0 1-3-.5l-6 2 1.7-5A8.2 8.2 0 0 1 3 11a9 8.5 0 0 1 18 0Z",
+  heart: "M12 21 3.7 13C-2.6 6.9 6.4-.6 12 6c5.6-6.6 14.6.9 8.3 7Z",
+  repost: "M2 9l4-4 4 4M6 5v11a2 2 0 0 0 2 2h5m9-3-4 4-4-4m4 4V8a2 2 0 0 0-2-2h-5",
+  share: "M12 15V2m-5 5 5-5 5 5M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6",
+  save: "M6 3h12v18l-6-4-6 4Z",
+  views: "M4 21V10m5 11V3m6 18V8m5 13v-8",
+  like: "M7 10v11H3V10Zm0 10 3 1h7c1 0 2-1 2-2l2-7c0-2-1-3-3-3h-4c3-8-1-8-2-5l-5 6",
+  send: "M2 10 22 3l-7 19-4-8-9-4Zm9 4L22 3",
+};
+const actions = [
+  ["heart","42",""],["reply","8","Comment"],["repost","3","Repost"],
+  ["views","1.2K",""],["save","",""],["share","",""],["like","","Like"],["send","","Send"]
+] as const;
+const stories = [
+  {key:"first", title:"The long way home",
+    text:"There are two ways home from the station. The short one cuts through a parking lot. The long one follows the river.",
+    end:"On Tuesday I timed them. The river adds ninety seconds.",
+    reply:"I take the river path in the morning, too."},
+  {key:"fresh", title:"The empty seat",
+    text:"Every morning the same seat on the train stays empty. It faces backwards, right by the door.",
+    end:"Today I sat there. It’s the only seat with a view of the sunrise.",
+    reply:"That’s my favorite seat on the way back."}
+];
+---
+<noscript><p>Enable JavaScript to try the demo.</p></noscript>
+<figure id="reading-study" hidden>
+  <figcaption>
+    <div class="question">
+      <span data-progress></span>
+      <span data-question tabindex="-1" aria-live="polite"></span>
+    </div>
+    <div role="group" class="sites" aria-label="Choose a platform">
+      {["Substack","X","LinkedIn"].map(site=><button type="button" data-site={site}>{site}</button>)}
+    </div>
+  </figcaption>
+  <div class="pair">
+    {["A","B"].map(letter=>(
+      <div class="variant">
+        <div class="label"><span data-letter></span><span data-label></span></div>
+        <button type="button" class="vote" data-choice={letter}></button>
+        <div class="mock">
+          {stories.map(s=><span data-story={s.key} class="headline">{s.title}</span>)}
+          <div class="byline">
+            <span class="avatar" aria-hidden="true">ML</span>
+            <span><b>Mara Lee</b><span class="meta">
+              <span class="newsletter">Dec 22 · 2 min read</span>
+              <span class="thread">@marawalks</span>
+              <span class="feed">Writer at Field Notes<br/>2h · Edited</span>
+            </span></span>
+            <span class="dots" aria-hidden="true">•••</span>
+          </div>
+          {stories.map(s=>(
+            <div data-story={s.key} class="passage"><span>{s.text}</span><span>{s.end}</span></div>
+          ))}
+          <div class="bar">
+            <div class="totals"><span>42 reactions</span><span>8 comments · 3 reposts</span></div>
+            <div class="icons">
+              {actions.map(([name,count,label])=>(
+                <span class={name}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]}/></svg>
+                  {count && <span class="metric">{count}</span>}
+                  {label && <span class="feed">{label}</span>}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div class="discussion">
+            <span class="fold">Show replies <span aria-hidden="true">⌄</span></span>
+            <div class="response">
+              <span class="avatar" aria-hidden="true">JL</span>
+              <div><b>Jo Lin</b><span class="meta"> · 1h</span>
+                {stories.map(s=><div data-story={s.key}>{s.reply}</div>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="controls">
+    <div data-other>
+      <button type="button" data-choice="Same">Same</button>
+      <button type="button" data-choice="Halfway" hidden>Halfway</button>
+      <button type="button" data-choice="Skip">Skip</button>
+    </div>
+    <button type="button" data-copy hidden>Copy for agent</button>
+    <span role="status"></span>
+    <div class="history">
+      <button type="button" data-undo>Undo</button>
+      <button type="button" data-reset>Reset</button>
+    </div>
+  </div>
+  <textarea rows="7" aria-label="Instructions for your coding agent" readonly hidden></textarea>
+</figure>
+<script>
+  import { setupComparison } from "../lib/readingComparison";
+  setupComparison(document.querySelector<HTMLElement>("#reading-study")!);
+</script>

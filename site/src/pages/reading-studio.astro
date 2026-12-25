@@ -1,0 +1,95 @@
+---
+import "../styles/reading-studio.css";
+import "../styles/studio-sample.css";
+import { fontRules, licenses } from "../lib/studio/fonts.js";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Choose between pairs of reading samples, preview your choices together and take the settings to a coding agent." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>Reading Studio | Jiaming Song</title>
+  <style is:inline set:html={fontRules()}></style>
+</head>
+<body>
+<noscript>Enable JavaScript to try the comparisons. <a href="/blog/learning-my-taste/">Back to post</a></noscript>
+<header id="top">
+  <div class="line bar">
+    <strong>Reading Studio</strong>
+    <nav aria-label="Study views">
+      <button data-view="compare">Compare</button>
+      <button data-view="page">Page</button>
+      <button data-view="results">Votes <span id="count">0</span></button>
+    </nav>
+    <button class="solid" id="export" aria-label="Export votes">Export<span> votes</span> ↓</button>
+  </div>
+</header>
+<div class="shell">
+  <aside id="aside"><div class="line"><h2>Settings</h2><span id="amount"></span></div><div id="rail"></div></aside>
+  <main>
+    <div id="toolbar">
+      <div class="line choose">
+        <span id="area" class="eyebrow"></span>
+        <button id="browse" class="bare" aria-haspopup="dialog">All settings ▾</button>
+      </div>
+      <div class="line title">
+        <h1 id="name"></h1>
+        <button id="hold" aria-pressed="false" disabled>Hold B over A</button>
+        <label id="precision" hidden><input id="opsz" type="range" min="12" max="27" step=".05" aria-label="Optical size"><output for="opsz" id="opticalValue"></output></label>
+        <select id="override" aria-label="Preview value" hidden></select>
+      </div>
+      <div class="line pagebar" hidden id="pagebar">
+        <span id="source"></span>
+        <div class="line"><button class="bare" id="inherit">Use score</button><button class="bare" id="duel">Compare →</button></div>
+      </div>
+    </div>
+    <section id="compare">
+      <p class="intro">Pick A or B, or Same if either works.</p>
+      <div id="proofs" aria-live="polite">
+        <div class="sample"><span class="badge">A</span><div class="sheet"></div></div>
+        <div class="sample"><span class="badge">B</span><div class="sheet"></div></div>
+      </div>
+      <div class="line ballot">
+        <div class="line"><button class="bare" id="undo">↶ Undo</button><button id="next" class="bare">Skip</button></div>
+        <div class="line decisions">
+          <button data-vote="A" class="solid" disabled>Prefer A</button>
+          <button data-vote="B" class="solid" disabled>Prefer B</button>
+          <button data-vote="Same" disabled>Same</button>
+        </div>
+      </div>
+      <div class="line footnote"><span id="progress"></span><span class="keys">1 &nbsp; A　 2 &nbsp; B　 0 &nbsp; Same　 U &nbsp; Undo</span></div>
+    </section>
+    <section id="page" hidden>
+      <div id="pageproof" hidden></div>
+      <article id="story" class="sheet"></article>
+      <div class="line actions"><button id="reset">Clear overrides</button><button class="solid" id="savePage">Save this page ↓</button></div>
+    </section>
+    <section id="results" hidden>
+      <div class="eyebrow">Your reading profile</div>
+      <h1>Votes and settings</h1>
+      <p id="summary"></p>
+      <div class="line actions"><button id="copy">Copy JSON</button><button id="agent">Copy for agent</button><button id="preview" class="solid">View page →</button></div>
+      <h2>Starting type</h2><div id="history"></div><h2>Current settings</h2>
+      <div id="list"></div>
+    </section>
+    <div id="status" role="status"></div>
+    <footer class="line"><a class="post-link" href="/blog/learning-my-taste/">← Back to post</a><span id="saved"></span><button id="license" class="bare">Font licenses</button></footer>
+  </main>
+</div>
+<dialog id="picker">
+  <div class="line"><h2>All settings</h2><form method="dialog"><button class="bare">Close ×</button></form></div>
+  <input type="search" id="search" placeholder="Find a setting" aria-label="Find a setting">
+  <div id="options"></div>
+</dialog>
+<dialog id="fallback"><h2>Copy your results</h2><textarea id="text" readonly></textarea><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="notices" aria-label="Font licenses">
+  <div class="line"><h2>Font licenses</h2><form method="dialog"><button>Close</button></form></div>
+  <ul>{Object.entries(licenses).map(([name,source])=><li><a href={source}>{name}</a></li>)}</ul>
+</dialog>
+<script>
+  import "../lib/studio/app.js";
+</script>
+</body>
+</html>

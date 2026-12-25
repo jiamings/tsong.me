@@ -1,0 +1,78 @@
+---
+const samples=[
+  {
+    title:"Inside the average", tag:"Latency",
+    start:"Nine requests take 20 ms each. The tenth takes a full second. The ",
+    bold:"average wait",end:" is 118 ms, even though nobody waited that long.",
+    fun:"mean", param:"times", line:"sum(times) / len(times)", example:"[20] * 9 + [1000]", note:"wait time in milliseconds",
+    caption:"A single slow response can move the average far above the typical wait.",
+    field:"Request", header:"Time (ms)", rows:[["First","20"],["Last","1,000"],["Mean","118"]],
+    math:["180","1,000","10","118"], symbol:"t",unit:"ms",
+    tasks:["Sort the response times.","Compare the median with the mean."],label:"the slowest request"
+  },
+  {
+    title:"Inspect the cache", tag:"Performance",
+    start:"A page makes 100 requests. The cache answers 81 on the spot. A ",
+    bold:"cache hit",end:" saves a trip to the server, but some trips cost more than others.",
+    fun:"fraction",param:"hits",line:"hits / 100",example:"81",note:"requests served locally",
+    caption:"Moving one more group of images into the cache may save more time than caching all the text.",
+    field:"Resource",header:"Hits",rows:[["Images","57"],["Text","24"],["All","81"]],
+    math:["57","24","100","0.81"],symbol:"h",unit:"",
+    tasks:["Count requests served from memory.","Check which files still need a download."],label:"the counts by file type"
+  },
+  {
+    title:"Images in a queue", tag:"Throughput",
+    start:"Two workers finish 112 images in eight seconds. The ",
+    bold:"combined rate",end:" hides a difference. One worker processes smaller files.",
+    fun:"rate",param:"images",line:"images / 8",example:"112",note:"images per second",
+    caption:"Giving both workers the same number of files can leave one idle while the other catches up.",
+    field:"Worker",header:"Images",rows:[["First","71"],["Second","41"],["Total","112"]],
+    math:["71","41","8","14"],symbol:"r",unit:"images/s",
+    tasks:["Group the images by file size.","Time each group on the same worker."],label:"each worker’s output"
+  },
+  {
+    title:"Information in a pause",tag:"A new passage",
+    start:"A reader pauses twice in ten minutes, once for 11 seconds and once for 39. The ",
+    bold:"average pause",end:" tells us little about what caught their attention.",
+    fun:"mean",param:"pauses",line:"sum(pauses) / len(pauses)",example:"[11, 39]",note:"time away from the text",
+    caption:"The first pause came after a definition. The second came just before a figure. I’d ask about the figure first.",
+    field:"Pause",header:"Seconds",rows:[["First","11"],["Second","39"],["Mean","25"]],
+    math:["11","39","2","25"],symbol:"t",unit:"s",
+    tasks:["Mark the last sentence before each pause.","Ask the reader what they looked at next."],label:"both observations"
+  }
+];
+// Native MathML using only the static example data above.
+function equation(s:typeof samples[number], display=false){
+  const [x,y,n,result]=s.math;
+  const sum=display?`<mfrac><mrow><mn>${x}</mn><mo>+</mo><mn>${y}</mn></mrow><mn>${n}</mn></mfrac><mo>=</mo>`:"";
+  return `<math display="${display?"block":"inline"}"><mi>${s.symbol}</mi><mo>=</mo>${sum}<mn>${result}</mn></math>`;
+}
+function code(s:typeof samples[number]){
+  const source=`# ${s.note}
+def ${s.fun}(${s.param}):
+    return ${s.line}
+
+print("${s.symbol}", ${s.fun}(${s.example}))`;
+  return source.split(/(#[^\n]+|"[^"]+"|\b(?:def|return|mean|rate|fraction|print|sum|len)\b|\d+|[*+/:])/g).map((v,i)=>{
+    const token=i%2===0?"":v.startsWith("#")?"comment":v.startsWith('"')?"string":/^\d/.test(v)?"number":
+      ["def","return"].includes(v)?"keyword":/^[a-z]/.test(v)?"function":"operator";
+    return {v,token};
+  });
+}
+---
+{samples.map((s,i)=>
+  <template data-lesson={i}>
+    <div class="column">
+      <h2>{s.title}</h2>
+      <p>{s.start}<strong>{s.bold}</strong>{s.end}</p>
+      <div class="snippet"><pre><code>{code(s).map(part=><span class={part.token}>{part.v}</span>)}</code></pre></div>
+      <p>Compare <a href="#observations">{s.label}</a> with the result of <code>{s.fun}()</code>. We get <Fragment set:html={equation(s)}/>{s.unit?" "+s.unit:""}.</p>
+      <div class="equation"><Fragment set:html={equation(s,true)}/></div>
+      <div class="observations" id="observations"><table><thead><tr><th>{s.field}</th><th>{s.header}</th></tr></thead><tbody>
+        {s.rows.map(([row,n])=><tr><td>{row}</td><td>{n}</td></tr>)}
+      </tbody></table></div>
+      <p>{s.caption}</p>
+      <ol>{s.tasks.map(task=><li>{task}</li>)}</ol>
+    </div>
+  </template>
+)}

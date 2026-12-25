@@ -1,0 +1,303 @@
+---
+import history from "../lib/rillHistory.json";
+import { displayName, stages, tally, type Ballot } from "../lib/rillVotes";
+const { rounds, fonts } = history;
+const author = tally(rounds, Object.fromEntries(rounds.map(r => [r.id, r.pick])) as Ballot);
+const fontRules = Object.entries(fonts).map(([id,file]) =>
+  `@font-face{font-family:Proof${id};src:url("/assets/fonts/type-study/${file}") format("woff2");font-weight:${id.startsWith("draw") ? "380" : "380 600"};font-display:swap}`).join("\n");
+---
+<style is:inline set:html={fontRules}></style>
+<section id="rill" aria-label="Rill comparisons">
+  <noscript>Enable JavaScript to try the pairs. The full sequence of votes is below.</noscript>
+  <div id="replay" hidden>
+    <div class="row">
+      <select id="phase" aria-label="Jump to a stage">
+        {stages.map(displayName).map((name,i) => <option value={i}>{name}</option>)}
+      </select>
+      <div class="pager">
+        <button class="plain" id="previous" aria-label="Previous comparison">←</button>
+        <span id="position"></span>
+        <button class="plain" id="forward" aria-label="Next comparison">→</button>
+      </div>
+    </div>
+    <div id="proofs" aria-busy="true">
+      {["A","B"].map(side => (
+        <div class="proof" data-face={side}>
+          <div class="sample-label"><span>{side}</span><span class="name"></span></div>
+          <div class="specimen">
+            <div class="word"></div>
+            <div class="prose"></div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="row controls">
+      <div id="choices">
+        <button data-pick="A" disabled>Prefer A</button>
+        <button data-pick="B" disabled>Prefer B</button>
+        <button data-pick="Same" disabled>Same</button>
+      </div>
+      <button class="plain" id="reveal">Reveal vote</button>
+      <button id="advance" hidden>Next pair →</button>
+    </div>
+    <div id="feedback" role="status"></div>
+  </div>
+  <details id="history">
+    <summary>Jiaming’s 48 votes <span>{author.A} A · {author.B} B · {author.same} Same</span></summary>
+    <p>Select a vote to replay it. “=” means Same.</p>
+    {stages.map(displayName).map((label,i) => (
+      <div class="strip">
+        <span>{label}</span>
+        <div>
+          {rounds.filter(r => r.stage===i).map(r => (
+            <button data-round={r.id} data-mark={r.pick} title={`${r.id} · ${r.feature} · ${r.pick}`}
+              aria-label={`Round ${r.id}, ${r.feature}. Jiaming chose ${r.pick}`}>
+              {r.pick==="Same"?"=":r.pick}
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+    <button class="plain" id="author-download" hidden>Download Jiaming’s 48 votes ↓</button>
+  </details>
+  <details id="personal" hidden>
+    <summary>Your votes <span id="personal-count"></span></summary>
+    <p id="agreement"></p>
+    <div class="row">
+      <button id="copy-rill">Copy for agent</button>
+      <button id="export-rill">Save your votes ↓</button>
+      <button class="plain" id="reset-rill">Reset</button>
+    </div>
+    <textarea id="rill-prompt" aria-label="Your Rill instructions" readonly rows="6" hidden></textarea>
+    <div id="rill-note" role="status"></div>
+  </details>
+</section>
+
+<script>
+  import { rounds, fonts } from "../lib/rillHistory.json";
+  import { displayName, stages, selections, tally, exportBallot, type Pick, type Ballot } from "../lib/rillVotes";
+
+  const root = document.querySelector<HTMLElement>("#rill")!;
+  const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const choices = [...root.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+  const tiles = [...root.querySelectorAll<HTMLButtonElement>("[data-round]")];
+  const phase = get<HTMLSelectElement>("#phase");
+  const proofs = get("#proofs");
+  const feedback = get("#feedback");
+  const storage = "tsong.rill-replay.v1";
+  const copy = get<HTMLButtonElement>("#copy-rill");
+  const prompt = get<HTMLTextAreaElement>("#rill-prompt");
+  const personal = get<HTMLDetailsElement>("#personal");
+  let answers: Ballot = {};
+  try { answers = selections(JSON.parse(sessionStorage.getItem(storage) || "{}"),rounds); } catch {}
+  let index = 0, turn = 0, revealed = false;
+  let observer: IntersectionObserver | undefined;
+
+  function personalResults() {
+    const report = exportBallot(rounds, answers);
+    const c = report.counts;
+    personal.hidden = c.answered===0;
+    if (personal.hidden) personal.open=false;
+    get("#personal-count").textContent = c.answered+" / "+rounds.length;
+    get("#agreement").textContent = [
+      c.compared ? `You matched my vote on ${c.matchedAuthor} of ${c.compared} comparisons with different designs.` : "",
+      c.identical ? `You picked Same on ${c.sameOnIdentical} of ${c.identical} identical pairs.` : "",
+      "Your choices stay in this tab. They don’t change my original sequence."
+    ].filter(Boolean).join(" ");
+    get("#rill-note").textContent = report.prompt ? "" : "No preference to copy yet.";
+    copy.disabled = !report.prompt;
+    prompt.value = report.prompt ?? "";
+    prompt.hidden=true;
+  }
+
+  function save() {
+    try { sessionStorage.setItem(storage, JSON.stringify(answers)); } catch {}
+    personalResults();
+  }
+  function showVote() {
+    const r=rounds[index], vote=answers[r.id];
+    const show=Boolean(vote)||revealed;
+    for(const [side,option] of [["A",r.a],["B",r.b]] as const) {
+      get(`[data-face="${side}"] .name`).textContent=show?displayName(option.label):"";
+    }
+    for(const button of choices) button.setAttribute("aria-pressed",String(vote===button.dataset.pick));
+    get("#reveal").hidden=show;
+    get("#advance").hidden=!show;
+    get("#advance").textContent=index===rounds.length-1?"First pair ↺":"Next pair →";
+    const picked = vote ? (vote===r.pick ? `We both picked ${vote}.` : `You picked ${vote}. I picked ${r.pick}.`) : `I picked ${r.pick}.`;
+    feedback.textContent=!show?"":r.sameFont?`${picked} Both samples were identical.`:
+      `${r.feature} · ${picked}`;
+  }
+  function moveTo(i:number, reveal=false) {
+    index=i; revealed=reveal;
+    if(root.getBoundingClientRect().top < 58 || root.getBoundingClientRect().top > innerHeight*.45)
+      root.scrollIntoView({block:"start",behavior:"instant"});
+    render();
+  }
+  async function render() {
+    const r=rounds[index], current=++turn;
+    observer?.disconnect();
+    choices.forEach(b=>b.disabled=true);
+    get<HTMLButtonElement>("#previous").disabled=index===0;
+    get<HTMLButtonElement>("#forward").disabled=index===rounds.length-1;
+    get<HTMLButtonElement>("#reveal").disabled=true;
+    phase.value=String(r.stage);
+    get("#position").textContent=`${r.id} / ${rounds.length}`;
+    tiles.forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.round)===r.id)));
+    proofs.setAttribute("aria-busy","true");
+    proofs.dataset.mode=r.mode;
+    get("#advance").hidden=true;
+    get("#reveal").hidden=false;
+    feedback.textContent="Loading fonts…";
+    const targets:HTMLElement[]=[];
+    const tasks:Promise<FontFace[]>[]=[];
+    for(const [side,option] of [["A",r.a],["B",r.b]] as const) {
+      const panel=get(`[data-face="${side}"]`);
+      const word=panel.querySelector<HTMLElement>(".word")!;
+      const body=panel.querySelector<HTMLElement>(".prose")!;
+      panel.querySelector<HTMLElement>(".name")!.textContent="";
+      word.textContent=r.word;
+      word.hidden=!r.word;
+      body.textContent=r.text;
+      // The last study changed the heading only and used the same body on both sides.
+      word.style.fontFamily="Proof"+option.font+", sans-serif";
+      word.style.fontVariationSettings=option.opsz?`"opsz" ${option.opsz}`:"normal";
+      body.style.fontFamily="Proof"+(r.mode==="heading"?"v11100":option.font)+", sans-serif";
+      targets.push(r.mode==="title"||r.mode==="heading"?word:body);
+      for(const el of word.hidden?[body]:[word,body]) {
+        const css=getComputedStyle(el);
+        tasks.push(document.fonts.load(`${css.fontWeight} ${css.fontSize} ${css.fontFamily}`,el.textContent!));
+      }
+    }
+    try {
+      const faces=await Promise.all(tasks);
+      if(current!==turn)return;
+      if(faces.some(list=>!list.length))throw Error();
+      proofs.setAttribute("aria-busy","false");
+      get<HTMLButtonElement>("#reveal").disabled=false;
+      showVote();
+      const seen=new Set<Element>();
+      if(!feedback.textContent) feedback.textContent="Bring both samples into view to vote.";
+      observer=new IntersectionObserver(entries=>{
+        if(current!==turn)return;
+        for(const entry of entries) if(entry.intersectionRatio>=.55)seen.add(entry.target);
+        if(seen.size===2) {
+          choices.forEach(b=>b.disabled=false);
+          showVote();
+          observer?.disconnect();
+        }
+      },{threshold:.55,rootMargin:"-58px 0px 0px"});
+      targets.forEach(t=>observer!.observe(t));
+    }catch{
+      if(current===turn)feedback.textContent="Couldn’t load this pair. Try another round or refresh the page.";
+    }
+  }
+
+  function download(name:string, data:unknown) {
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+    a.download=name+".json";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  }
+  choices.forEach(button=>button.onclick=()=>{
+    const id=rounds[index].id, pick=button.dataset.pick as Pick;
+    if(answers[id]===pick){delete answers[id]; revealed=false}
+    else answers[id]=pick;
+    save();showVote();
+  });
+  get("#previous").onclick=()=>moveTo(index-1);
+  get("#forward").onclick=()=>moveTo(index+1);
+  get("#advance").onclick=()=>moveTo((index+1)%rounds.length);
+  get("#reveal").onclick=()=>{revealed=true;showVote()};
+  phase.onchange=()=>moveTo(rounds.findIndex(r=>r.stage===Number(phase.value)));
+  tiles.forEach(tile=>tile.onclick=()=>moveTo(Number(tile.dataset.round)-1,true));
+  get("#author-download").hidden=false;
+  get("#author-download").onclick=()=>download("rill-original-votes",{
+    version:"rill-replay-1", stages, fonts, rounds,
+    note:"Rounds 41–48 retain the target words and use new surrounding text. Same records a tie. sameFont flags identical controls."
+  });
+  get("#export-rill").onclick=()=>download("rill-reader-votes",exportBallot(rounds,answers));
+  copy.onclick=async()=>{
+    const note=get("#rill-note");
+    try {await navigator.clipboard.writeText(prompt.value);note.textContent="Copied for your agent."}
+    catch {prompt.hidden=false;prompt.select();note.textContent="Press ⌘C or Ctrl+C to copy."}
+  };
+  get("#reset-rill").onclick=()=>{
+    if(!confirm("Clear your Rill votes in this tab?"))return;
+    answers={};save();moveTo(0);
+  };
+  get("#replay").hidden=false;
+  personalResults();
+  function openRound(){
+    const match=/^#rill(?:-(\d+))?$/.exec(location.hash);
+    const requested=rounds.findIndex(r=>r.id===Number(match?.[1]));
+    index=requested>=0?requested:0;
+    revealed=requested>=0;
+    requestAnimationFrame(()=>render());
+  }
+  window.addEventListener("hashchange",openRound);
+  openRound();
+</script>
+
+<style>
+  #rill {max-width:846px;scroll-margin-top:6.5rem;margin:1.5rem 0 2.5rem;border-block:1px solid #b0bcb6;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+  .row,.pager,#choices,.sample-label,summary {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+  .row,summary {justify-content:space-between}
+  .row {padding-block:.55rem}
+  button,select,summary {color:var(--accent-dark);font:inherit;font-weight:600;cursor:pointer}
+  button,select {background:var(--paper);border:1px solid #b0c2bd;border-radius:6px;padding:7px 16px;min-height:42px}
+  select {background:transparent;color:var(--text);padding-left:0;border:0}
+  .plain {background:none;border:none;padding-inline:2px}
+  button:enabled:hover,button[aria-pressed=true] {background:#deece7;border-color:var(--accent)}
+  .plain:hover,summary:hover {text-decoration:underline}
+  button:disabled {opacity:.45;cursor:default}
+  :is(button,summary,select,textarea):focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+  .pager {color:var(--soft);font-size:.92rem}
+  .pager button {font-size:20px;width:36px}
+  #proofs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  #proofs[aria-busy=true] .specimen {visibility:hidden}
+  .proof {background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:1.15rem 1.4rem 1.4rem}
+  .sample-label {color:var(--label);font-size:.88rem;font-weight:600;min-height:1.35rem}
+  .name {color:var(--soft);font-weight:400}
+  .specimen {font-kerning:normal;font-variant-numeric:normal;font-synthesis:none;overflow-wrap:anywhere;color:#20211f}
+  .word {font-size:clamp(34px,5vw,54px);font-weight:380;line-height:1.2;margin:.35rem 0 .9rem}
+  .prose {font-weight:380;font-size:16px;line-height:1.575;font-variation-settings:"opsz" 14}
+  [data-mode=body] .prose {margin-top:1rem}
+  :is([data-mode=title],[data-mode=heading]) .word {font-size:28px;line-height:1.25;font-weight:600;letter-spacing:.015em;text-wrap:balance}
+  [data-mode=heading] .word {font-size:21.6px}
+  #advance {background:var(--accent-dark);color:white;border-color:var(--accent-dark)}
+  #advance:hover {background:var(--accent)}
+  #feedback {color:var(--soft);font-size:.91rem;min-height:1.55rem}
+  #feedback:not(:empty) {padding-bottom:.6rem}
+  details {border-top:1px solid var(--rule);padding-bottom:.15rem}
+  summary {padding:.8rem 0;list-style:none}
+  summary::-webkit-details-marker {display:none}
+  summary span {margin-left:auto;font-weight:400;color:var(--soft)}
+  summary::before {content:"+";width:.9rem;font-size:1.1rem}
+  details[open] summary::before {content:"−"}
+  #rill p {margin:.4rem 0 1rem;font-size:.93rem;color:var(--soft)}
+  .strip {display:grid;grid-template-columns:168px 1fr;align-items:center;padding:6px 0;gap:5px}
+  .strip div {display:flex;gap:5px;flex-wrap:wrap}
+  .strip button {font-weight:600;font-size:14px;min-height:34px;min-width:34px;padding:0;border-color:transparent}
+  [data-mark=A] {background:#dbece8;color:#144e49}
+  [data-mark=B] {background:#f2e6d2;color:#75460d}
+  [data-mark=Same] {background:#e6e6e6;color:#414448}
+  .strip [aria-current=true] {outline:2px solid var(--accent);outline-offset:1px}
+  #rill-prompt {font:inherit;width:100%;padding:10px}
+  #rill-note:not(:empty) {padding-block:8px}
+  @media(max-width:690px) {
+    #proofs {grid-template-columns:minmax(0,1fr);gap:.65rem}
+    .proof {padding:.75rem 1rem 1rem}
+    .word {margin:.24rem 0 .55rem}
+    .strip {grid-template-columns:1fr}
+    .controls {align-items:stretch}
+    .controls button {padding-inline:10px}
+    #choices {width:100%}
+    #choices button {flex:1;white-space:nowrap}
+    #advance,#reveal {flex:1}
+    .pager {gap:2px}
+    select {max-width:54%}
+    .pager button {width:30px}
+  }
+</style>

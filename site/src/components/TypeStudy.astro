@@ -1,0 +1,94 @@
+---
+import ReadingSamples from "./ReadingSamples.astro";
+import { topics, settings, keys } from "../lib/typeStudy";
+---
+<section id="studio" aria-label="Page design experiment">
+  <noscript>Enable JavaScript to compare pages and save your votes.</noscript>
+  <aside class="rail">
+    <div id="comparison">
+      <div class="between intro">
+        <span class="section-label" id="round"></span>
+        <select id="focus" aria-label="Focus the study">
+          <option value="all">All topics</option>
+          {Object.entries(topics).map(([k,label])=><option value={k}>{label}</option>)}
+        </select>
+      </div>
+      <h1 id="question">Which do you prefer?</h1>
+      <div class="between topic">
+        <select id="axis" aria-label="Choose a setting">
+          {Object.entries(topics).map(([t,label])=><optgroup label={label}>
+            {keys.filter(k=>settings[k].topic===t).map(k=><option value={k}>{settings[k].label}</option>)}
+          </optgroup>)}
+        </select>
+        <button id="locate" class="bare">Locate ↓</button>
+      </div>
+      <p class="direction">The teal line marks what changes. Switch between versions on the same page.</p>
+      <div id="voting">
+        <div class="segment" id="switch" role="group" aria-label="Preview version">
+          <button data-view="a">View A</button><button data-view="b">View B</button>
+        </div>
+        <div class="between shortcuts"><span><kbd>Space</kbd> Switch</span><span><kbd>1</kbd> <kbd>2</kbd> Vote</span><span><kbd>0</kbd> Same</span></div>
+        <div class="prefer">
+          <button class="solid" data-choice="a" disabled>Prefer A</button>
+          <button class="solid" data-choice="b" disabled>Prefer B</button>
+          <button data-choice="tie" disabled>Same</button>
+        </div>
+        <div class="between minor">
+          <button class="bare" id="undo" disabled>↶ Undo</button>
+          <span id="hint" role="status"></span>
+          <button class="bare" data-choice="skip">Skip →</button>
+        </div>
+      </div>
+      <p id="last" role="status"></p>
+      <div class="progress">
+        <div class="between"><span id="coverage"></span><a href="#style">My style →</a></div>
+        <div class="track"><span></span></div>
+      </div>
+    </div>
+    <section id="report" hidden>
+      <div class="section-label">Reading profile</div>
+      <h1>My style</h1>
+      <p id="note"></p>
+      <div class="segment" role="group" aria-label="Preview combined style">
+        <button id="original">Original</button><button id="suggested">Yours</button>
+      </div>
+      <div id="leaders"></div>
+      <button class="solid full" id="copy-brief">Copy for agent</button>
+      <div class="between"><button class="bare" id="css">Save CSS ↓</button><button class="bare" id="json">Save JSON ↓</button></div>
+      <div id="copied" role="status"></div>
+      <details id="brief"><summary>Preview instructions</summary><textarea id="agent-text" aria-label="Instructions for your coding agent" readonly rows="7"></textarea></details>
+      <a class="continue" href="#compare">Keep comparing →</a>
+    </section>
+    <div class="rail-end">
+      <div class="between">
+        <button id="log" class="bare">History <span id="count">0</span></button>
+        <button id="theme" class="bare">☾ Dark page</button>
+      </div>
+      <div id="saved"></div>
+    </div>
+  </aside>
+  <section class="paper-wrap" aria-label="Article preview">
+    <div class="between paper-label"><span id="lesson"></span><b id="badge">A</b></div>
+    <article id="reading" class="reading-page"></article>
+    <div class="between paper-end"><span id="caption"></span><button id="passage" class="bare">Next passage →</button></div>
+  </section>
+  <ReadingSamples/>
+  <dialog id="records">
+    <div class="between"><h2>Your comparisons</h2><button id="close-log" aria-label="Close history">Close ×</button></div>
+    <p id="totals"></p>
+    <div class="tools">
+      <button id="download" class="solid">Save JSON ↓</button>
+      <button id="load">Import JSON</button>
+      <input type="file" id="file" accept=".json,application/json" hidden/>
+      <button class="bare" id="reset">Start over</button>
+    </div>
+    <div id="message" role="status"></div>
+    <details><summary>Scores by setting</summary>
+      <div id="scores"></div>
+    </details>
+    <ol id="matchups" reversed></ol>
+  </dialog>
+</section>
+<script>
+  import "../lib/readingRoom";
+</script>

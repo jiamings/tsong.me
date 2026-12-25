@@ -1,0 +1,182 @@
+@font-face {
+  font-family: "Spectral";
+  src: url("/assets/fonts/type-study/spectral-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+html:has(#reading-study) { scroll-padding-top: 4.5rem; scroll-behavior: auto }
+#reading-study[hidden], #reading-study [hidden] { display: none !important }
+#reading-study {
+  margin: 2rem 0 2.4rem;
+  color: var(--ink);
+  font-size: .92rem;
+  --ui: -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --x: "TwitterChirp", "Chirp", var(--ui);
+  & button {
+    color: var(--link);
+    background: transparent;
+    border: none;
+    padding: 6px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  & button:disabled { cursor: default; color: #888782 }
+  & :is(button,textarea):focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+  & figcaption,.question,.sites,.controls,.history,[data-other],.label {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+  }
+  & figcaption { flex-wrap: wrap; justify-content: space-between; margin-bottom: .85rem }
+  .question { font-size: 1.14rem; font-weight: 500; line-height: 1.25 }
+  [data-question]:focus { outline: none }
+  [data-progress] {
+    font-variant-numeric: tabular-nums;
+    font-size: .85rem;
+    color: var(--link);
+    white-space: nowrap;
+    border-right: 1px solid var(--rule);
+    padding-right: .7rem;
+  }
+  .sites button { color: var(--soft); border-bottom: 2px solid transparent; min-width: 2rem }
+  .sites button[aria-pressed=true] { color: var(--link); border-color: currentColor }
+  .sites button:hover { color: var(--link) }
+  .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem }
+  .variant { position: relative; border: 1px solid var(--rule); border-radius: 10px; background: #fff; padding: 0 1.25rem 1.2rem }
+  button.vote { position: absolute; inset: -1px; z-index: 1; width: calc(100% + 2px); border-radius: 10px }
+  @media (hover:hover) {
+    button.vote:hover { box-shadow: inset 0 0 0 2px var(--link) }
+  }
+  .label {
+    min-height: 42px;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #eeefeb;
+    color: var(--soft);
+    font-size: .85rem;
+    font-weight: 450;
+  }
+  [data-letter], &[data-step=result] .label { font-weight: 600; color: var(--link) }
+  [data-letter]:empty { display: none }
+
+  /* The first choice pairs Substack’s title and body. Size and leading affect the body only. */
+  .mock { color: #363737; font: 400 14px/20px var(--ui); font-variation-settings: normal }
+  .headline { font: 700 2rem/1.125 "SF Pro Display", var(--ui); text-wrap: balance }
+  .variant[data-face="Rill"] .headline {
+    font-family: var(--post-face);
+    font-weight: 500;
+    font-optical-sizing: none;
+    font-variation-settings: var(--rill-title);
+  }
+  .byline, .response { display: flex; align-items: center; gap: 10px }
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e1ebea;
+    color: #285755;
+    font: 550 14px/1 var(--ui);
+  }
+  .meta { display: block; color: #5c6269; font-size: 12px; line-height: 16px }
+  .dots { align-self: flex-start; margin-left: auto; color: #61666c; letter-spacing: 1px; font-size: 11px }
+  .passage {
+    font-family: var(--post-face);
+    font-size: var(--post-size);
+    font-weight: var(--post-weight);
+    font-variation-settings: var(--post-axes);
+    line-height: var(--post-leading);
+    overflow-wrap: anywhere;
+  }
+  .passage span { display: block; text-wrap: pretty }
+  .passage span + span { margin-top: var(--para-gap) }
+  .bar { margin-top: 15px; color: #60676b }
+  .icons,.icons > span,.totals { display: flex; align-items: center; gap: 5px }
+  .icons,.totals { justify-content: space-between; font-size: 12px; line-height: 16px }
+  .icons svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+  .mock { display: flex; flex-direction: column }
+  .byline { margin-bottom: 14px }
+  .above .bar { order: -1; margin: 0 0 16px }
+  .byline,.headline { order: -2 }
+  .no-counts :is(.metric,.totals), .discussion,.fold { display: none }
+  .discussion { margin-top: 14px; padding-top: 13px; border-top: 1px solid #e6e8e9 }
+  &[data-step=replies] .discussion, &[data-step=result] .discussion { display: block }
+  .response { align-items: flex-start; font-size: 14px; line-height: 20px }
+  .response .avatar { background: #f6e8dc; color: #734c2d; width: 32px; height: 32px; font-size: 12px }
+  .response .meta { display: inline }
+  .collapsed .response { display: none }
+  .collapsed .fold { display: block; font-weight: 500; font-size: 14px; color: #4a5b62 }
+
+  &:not([data-platform=Substack]) :is(.newsletter,.headline),
+  &:not([data-platform=X]) :is(.thread,.icons .views),
+  &:not([data-platform=LinkedIn]) :is(.feed,.totals,.icons .like,.icons .send) { display: none }
+  &[data-platform=Substack] {
+    --para-gap: 20px;
+    .byline { margin: 16px 0 }
+    .byline b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em }
+    .avatar { width: 36px; height: 36px; background: #fff0e5; color: #874119 }
+    .dots { display: none }
+    .icons { justify-content: flex-start; gap: 7px }
+    .icons > span { border: 1px solid #e5e5e5; border-radius: 18px; padding: 6px 9px }
+    .icons .save { margin-left: auto }
+  }
+  &[data-platform=X] {
+    --para-gap: 1lh;
+    .mock { color: #0f1419; font: 400 15px/20px var(--x) }
+    .meta { font-size: 15px; line-height: 20px }
+    .byline b { font-weight: 600 }
+    .icons { padding: 12px 0 0; border-top: 1px solid #eff3f4 }
+    .icons .heart { order: 1 }
+    .icons :is(.views,.save,.share) { order: 2 }
+    .response { font-size: 15px }
+  }
+  &[data-platform=LinkedIn] {
+    --para-gap: 1lh;
+    .mock { color: rgb(0 0 0/.9) }
+    .byline { margin-bottom: 10px }
+    .byline .avatar { width: 48px; height: 48px }
+    .icons { border-top: 1px solid #e5e5e5; padding-top: 9px; font-weight: 600 }
+    .icons .like { order: -1 }
+    .icons :is(.heart,.save,.share,.metric) { display: none }
+    .totals { padding-bottom: 8px }
+    .totals span:first-child::before { content: ""; display:inline-block; width: 10px; height: 10px; background:#2676ba; border-radius:50%; margin-right:4px }
+  }
+
+  .controls { margin-top: .8rem; font-size: .87rem; flex-wrap: wrap }
+  .controls [role=status] { flex: 1; color: var(--soft); line-height: 1.4 }
+  .history,[data-other] { gap: .35rem }
+  [data-other] button,[data-copy] { padding: .42rem .8rem; border: 1px solid var(--rule); background: white; border-radius: 6px }
+  [data-other] button:hover,[data-copy]:hover { border-color: var(--link) }
+  .history button:enabled:hover { text-decoration: underline }
+  & textarea { font: inherit; margin-top: .8rem; padding: .7rem; width: 100%; border: 1px solid var(--rule) }
+
+  @media (max-width: 830px) {
+    .variant { padding: 0 14px 16px }
+    &[data-platform=LinkedIn] .icons > span { flex-direction: column; gap: 2px }
+    &[data-platform=Substack] .icons > span { padding: 5px 7px }
+    .controls { justify-content: space-between; gap: .6rem }
+    .controls [role=status] { order: 1; flex: 1 0 100% }
+  }
+  @media (max-width: 710px) {
+    .pair { grid-template-columns: minmax(0,1fr); gap: .8rem }
+    & figcaption { flex-direction: column-reverse; align-items: flex-start; gap: .8rem }
+    .question { font-size: 1.04rem }
+    .label { min-height: 35px; margin-bottom: 12px }
+    .history button { padding-inline: 3px }
+    [data-other] button { padding-inline: 8px }
+    .controls { font-size: .85rem }
+    .sites { gap: 1.25rem }
+  }
+  @media (max-width: 370px) {
+    .icons { gap: 3px }
+    &[data-platform=Substack] .icons { gap: 3px }
+    &[data-platform=Substack] .icons > span { padding-inline: 5px }
+    .icons svg { width: 16px; height:16px }
+    .controls { gap: .3rem }
+    .history,[data-other] { gap: 3px }
+    [data-other] button { padding-inline: 5px }
+  }
+}
